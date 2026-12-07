@@ -3969,6 +3969,123 @@
       }
     },
     {
+      "name": "shares_with_rounding_error",
+      "calculation": {
+        "id": "00000000-0000-4000-8000-000000283011",
+        "name": "shares_with_rounding_error",
+        "printInfos": [
+          {
+            "id": "00000000-0000-4000-8000-000000283009",
+            "name": "part.gcode",
+            "fileUsage": {
+              "id": "00000000-0000-4000-8000-000000283010",
+              "file": {
+                "id": "00000000-0000-4000-8000-000000283001",
+                "name": "part.gcode",
+                "fileName": "part.gcode",
+                "volume": 30.0,
+                "printTime": 3.25,
+                "weight": {
+                  "weight": -1,
+                  "unit": "gram"
+                }
+              },
+              "quantity": 2,
+              "multiplyPrintTimeWithQuantity": true,
+              "printTimeQuantityFactor": 1.0
+            },
+            "printer": {
+              "id": "00000000-0000-4000-8000-000000283002",
+              "model": "MK4",
+              "manufacturer": {
+                "id": "00000000-0000-4000-8000-000000283003",
+                "name": "Prusa"
+              },
+              "materialType": "filament",
+              "powerConsumption": 120.0,
+              "width": 250.0,
+              "depth": 210.0,
+              "height": 220.0,
+              "hourlyMachineRate": {
+                "id": "00000000-0000-4000-8000-000000283004",
+                "name": "Rate",
+                "perYear": true,
+                "machineHours": 2000.0,
+                "replacementCosts": 800.0,
+                "usefulLifeYears": 4,
+                "interestRate": 3.0,
+                "maintenanceCosts": 50.0,
+                "locationCosts": 20.0,
+                "energyCosts": 0.0,
+                "additionalCosts": 10.0,
+                "maintenanceCostsVariable": 5.0,
+                "energyCostsVariable": 0.0,
+                "additionalCostsVariable": 0.0,
+                "fixMachineHourRate": -1.0
+              }
+            },
+            "materials": [
+              {
+                "id": "00000000-0000-4000-8000-000000283005",
+                "material": {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "PLA Black",
+                  "unit": "kilogram",
+                  "packageSize": 1.0,
+                  "density": 1.24,
+                  "unitPrice": 24.99,
+                  "materialFamily": "filament",
+                  "factorLToKg": 1.0,
+                  "procedureAttributes": []
+                },
+                "percentageValue": 0.34
+              },
+              {
+                "id": "00000000-0000-4000-8000-000000283006",
+                "material": {
+                  "id": "00000000-0000-4000-8000-000000000002",
+                  "name": "PETG Blue",
+                  "unit": "kilogram",
+                  "packageSize": 1.0,
+                  "density": 1.27,
+                  "unitPrice": 29.9,
+                  "materialFamily": "filament",
+                  "factorLToKg": 1.0,
+                  "procedureAttributes": []
+                },
+                "percentageValue": 0.56
+              },
+              {
+                "id": "00000000-0000-4000-8000-000000283008",
+                "material": {
+                  "id": "00000000-0000-4000-8000-000000283007",
+                  "name": "ASA Grey",
+                  "unit": "kilogram",
+                  "packageSize": 1.0,
+                  "density": 1.07,
+                  "unitPrice": 27.5,
+                  "materialFamily": "filament",
+                  "factorLToKg": 1.0,
+                  "procedureAttributes": []
+                },
+                "percentageValue": 0.1
+              }
+            ],
+            "items": []
+          }
+        ],
+        "rates": [
+          {
+            "attribute": "Margin",
+            "type": "margin",
+            "value": 10.0,
+            "isPercentageValue": true,
+            "skipForCalculation": false
+          }
+        ]
+      }
+    },
+    {
       "name": "info_without_file",
       "calculation": {
         "id": "00000000-0000-4000-8000-000000000364",

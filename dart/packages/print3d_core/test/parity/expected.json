@@ -3693,6 +3693,124 @@
       "error": "MaterialShareException"
     },
     {
+      "name": "shares_with_rounding_error",
+      "result": {
+        "printTimes": [
+          {
+            "attribute": "part.gcode",
+            "type": 1,
+            "item": 0,
+            "target": 3,
+            "value": 6.5,
+            "fileId": "00000000-0000-4000-8000-000000283001",
+            "fileName": "part.gcode",
+            "linkedId": "00000000-0000-0000-0000-000000000000"
+          }
+        ],
+        "materialUsages": [
+          {
+            "attribute": "PLA Black",
+            "type": 2,
+            "item": 0,
+            "target": 3,
+            "value": 25.296000000000003,
+            "fileId": "00000000-0000-4000-8000-000000283001",
+            "fileName": "part.gcode",
+            "linkedId": "00000000-0000-0000-0000-000000000000"
+          },
+          {
+            "attribute": "PETG Blue",
+            "type": 2,
+            "item": 0,
+            "target": 3,
+            "value": 42.672000000000004,
+            "fileId": "00000000-0000-4000-8000-000000283001",
+            "fileName": "part.gcode",
+            "linkedId": "00000000-0000-0000-0000-000000000000"
+          },
+          {
+            "attribute": "ASA Grey",
+            "type": 2,
+            "item": 0,
+            "target": 3,
+            "value": 6.420000000000001,
+            "fileId": "00000000-0000-4000-8000-000000283001",
+            "fileName": "part.gcode",
+            "linkedId": "00000000-0000-0000-0000-000000000000"
+          }
+        ],
+        "overallMaterialCosts": [
+          {
+            "attribute": "PLA Black",
+            "type": 2,
+            "item": 0,
+            "target": 3,
+            "value": 0.63214704,
+            "fileId": "00000000-0000-4000-8000-000000283001",
+            "fileName": "part.gcode",
+            "linkedId": "00000000-0000-4000-8000-000000000001"
+          },
+          {
+            "attribute": "PETG Blue",
+            "type": 2,
+            "item": 0,
+            "target": 3,
+            "value": 1.2758928,
+            "fileId": "00000000-0000-4000-8000-000000283001",
+            "fileName": "part.gcode",
+            "linkedId": "00000000-0000-4000-8000-000000000002"
+          },
+          {
+            "attribute": "ASA Grey",
+            "type": 2,
+            "item": 0,
+            "target": 3,
+            "value": 0.17655,
+            "fileId": "00000000-0000-4000-8000-000000283001",
+            "fileName": "part.gcode",
+            "linkedId": "00000000-0000-4000-8000-000000283007"
+          }
+        ],
+        "overallPrinterCosts": [
+          {
+            "attribute": "Prusa, MK4",
+            "type": 1,
+            "item": 0,
+            "target": 3,
+            "value": 0.9652499999999999,
+            "fileId": "00000000-0000-4000-8000-000000283001",
+            "fileName": "part.gcode",
+            "linkedId": "00000000-0000-4000-8000-000000283002"
+          }
+        ],
+        "costs": [
+          {
+            "attribute": "Margin",
+            "type": 5,
+            "item": 0,
+            "target": 3,
+            "value": 0.30498398400000004,
+            "fileId": "00000000-0000-4000-8000-000000283001",
+            "fileName": "part.gcode",
+            "linkedId": "00000000-0000-0000-0000-000000000000"
+          }
+        ],
+        "totalCosts": 3.354823824,
+        "totalPrintTime": 6.5,
+        "totalMaterialUsed": 74.388,
+        "totalVolume": 30,
+        "totalQuantity": 2,
+        "machineHourRates": {
+          "00000000-0000-4000-8000-000000283002": {
+            "machineHourRate": 0.1485,
+            "totalCosts": 1188,
+            "printerName": "Prusa, MK4",
+            "printerVolume": 11550000
+          }
+        }
+      }
+    },
+    {
       "name": "info_without_file",
       "result": {
         "printTimes": [

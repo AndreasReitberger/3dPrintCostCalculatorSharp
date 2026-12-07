@@ -16,6 +16,11 @@ namespace AndreasReitberger.Print3d.Core
     {
         #region Methods
 
+        /// <summary>
+        /// Rounding error allowed when the material shares of a print info are checked against 1 (= 100 %).
+        /// </summary>
+        public const double MaterialShareTolerance = 1e-9;
+
         public override void ClearCalculation()
         {
             PrintTimes ??= [];
@@ -105,8 +110,11 @@ namespace AndreasReitberger.Print3d.Core
                         });
                     }
                     double percentageUsage = info.Materials.Select(mu => mu.PercentageValue).Sum();
-                    if (percentageUsage > 1 || percentageUsage <= 0)
-                        throw new ArgumentOutOfRangeException($"The overall percentage of the material usage is greater than 1 (=100%): {percentageUsage}");
+                    // Shares that add up to 100 % can exceed 1 by a rounding error, e.g.
+                    // 0.34 + 0.56 + 0.1 = 1.0000000000000002 (#283).
+                    if (percentageUsage > 1 + MaterialShareTolerance || percentageUsage <= 0)
+                        throw new ArgumentOutOfRangeException(nameof(info.Materials), percentageUsage,
+                            $"The overall percentage of the material usage must be greater than 0 and at most 1 (=100%): {percentageUsage}");
                     foreach (IMaterial3dUsage materialUsageInfo in info.Materials)
                     {
                         IMaterial3d? material = materialUsageInfo.Material;

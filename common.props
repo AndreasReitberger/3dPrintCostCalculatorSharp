@@ -35,9 +35,9 @@
       </None>
    </ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.100" PrivateAssets="All"/>
-  </ItemGroup>
+  <!-- Source Link for GitHub is part of the .NET SDK (8 and later), so the package Microsoft.SourceLink.GitHub
+       is not needed. Its dependency System.IO.Hashing 11 warned on net8 and net9 (#296). -->
+
 
     <Import Project="conditions.props" />
 </Project>

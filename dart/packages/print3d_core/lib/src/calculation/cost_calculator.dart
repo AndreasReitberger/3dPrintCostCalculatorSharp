@@ -497,7 +497,11 @@ abstract final class CostCalculator {
           value: handlingFee.value,
         ),
       );
-      if (!handlingFee.skipForMargin && margin != null) {
+      // FIX(#281): respect `skipForCalculation` of the margin, as the per-file
+      // margins do. C# added this margin even if the margin was skipped.
+      if (!handlingFee.skipForMargin &&
+          margin != null &&
+          (!margin.skipForCalculation || q.contains(CSharpQuirk.projectFeeMarginIgnoresSkip))) {
         final marginValue = handlingFee.value * margin.value / (margin.isPercentageValue ? 100.0 : 1.0);
         if (marginValue > 0) {
           costs.add(

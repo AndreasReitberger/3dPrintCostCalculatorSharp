@@ -1,0 +1,78 @@
+# print3d_core
+
+Domain models and the cost calculation of the 3D Print Cost Calculator, ported
+from the C# library `3dPrintCalculatorLibrary.Core`. Pure Dart, no Flutter
+dependency.
+
+## Usage
+
+```dart
+import 'package:print3d_core/print3d_core.dart';
+
+final calculation = Calculation3d(
+  id: newId(),
+  rates: const [
+    CalculationAttribute(type: CalculationAttributeType.margin, value: 10, isPercentageValue: true),
+    CalculationAttribute(type: CalculationAttributeType.tax, value: 19, isPercentageValue: true),
+  ],
+  printInfos: [
+    Print3dInfo(
+      id: newId(),
+      fileUsage: File3dUsage(id: newId(), file: File3d(id: newId(), fileName: 'part.gcode', volume: 10, printTime: 2)),
+      printer: Printer3d(id: newId(), model: 'MK4', hourlyMachineRate: HourlyMachineRate(id: newId(), fixMachineHourRate: 1.5)),
+      materials: [Material3dUsage(id: newId(), material: Material3d(id: newId(), name: 'PLA', density: 1.25, unitPrice: 25))],
+    ),
+  ],
+);
+
+final result = CostCalculator.calculate(calculation);
+print(result.totalCosts); // 4.3360625
+```
+
+`Calculation3d` corresponds to `Calculation3dEnhanced` in C# (multiple files,
+printers and materials per calculation). Models are immutable and have
+`fromJson` / `toJson` (camelCase keys, enum names) and `copyWith`.
+
+## Parity with the C# library
+
+The calculation keeps the exact order of operations of the C# code, so both
+produce identical numbers. This is checked by a parity test:
+
+1. `tool/generate_scenarios.dart` writes `test/parity/scenarios.json`
+   (hand written scenarios for every branch plus 60 seeded random ones).
+2. `tools/ParityVectors` (C#, repository root) runs these scenarios through
+   `3dPrintCalculatorLibrary.Core` and writes `test/parity/expected.json`.
+3. `test/parity_test.dart` compares every cost line and total.
+
+To update the vectors after a change to either library:
+
+```sh
+cd dart/packages/print3d_core
+dart run tool/generate_scenarios.dart
+cd ../../../tools/ParityVectors
+dotnet run -c Release -- ../../dart/packages/print3d_core/test/parity/scenarios.json ../../dart/packages/print3d_core/test/parity/expected.json
+cd ../../dart/packages/print3d_core && dart test
+```
+
+GitHub Actions (`.github/workflows/dart-print3d-core.yml`) regenerates the
+vectors from the C# library on every change and fails if the Dart results
+differ or the committed vectors are outdated.
+
+### Known C# quirks kept on purpose
+
+These are marked with `PARITY:` in `cost_calculator.dart`. They should be fixed
+in both libraries together:
+
+- With more than one material per file, every material re-prices all material
+  usages of the file collected so far, so multi material files are over-priced.
+- The powder refresh looks up the first usage with the material's name, which
+  can belong to an earlier file.
+- Rates with `skipForMargin` and `applyPerFile` subtract the rate value itself,
+  not the computed cost, from the margin base.
+- `ProcedureAddition.calculateCosts()` only keeps the result of the last
+  parameter.
+
+## Not yet ported
+
+Customers, storage, G-code models, slicer configuration, material colours and
+types, calculation profiles. They follow with the Flutter app phases.

@@ -1,0 +1,554 @@
+import 'package:collection/collection.dart';
+
+import '../enums.dart';
+import '../json.dart';
+import '../models/calculation_attribute.dart';
+import 'calculation.dart';
+import 'calculation_result.dart';
+
+/// Thrown when the material shares of a print info do not add up to a value
+/// in (0, 1]. Mirrors the `ArgumentOutOfRangeException` of the C# library.
+class MaterialShareException implements Exception {
+  MaterialShareException(this.total);
+
+  final double total;
+
+  @override
+  String toString() =>
+      'MaterialShareException: the overall percentage of the material usage must be in (0, 1], got $total';
+}
+
+/// Port of `Calculation3dEnhanced.CalculateCosts()`.
+///
+/// The order of all operations and additions is kept identical to the C#
+/// implementation, so the results match bit for bit in the parity tests.
+/// Known quirks of the C# code are kept on purpose and marked with
+/// `PARITY:` comments; fix them in both libraries together.
+abstract final class CostCalculator {
+  static const _handlingFee = 'HandlingFee';
+
+  static CalculationResult calculate(Calculation3d c) {
+    final printTimes = <CalculationAttribute>[];
+    final materialUsages = <CalculationAttribute>[];
+    final materialCosts = <CalculationAttribute>[];
+    final printerCosts = <CalculationAttribute>[];
+    final costs = <CalculationAttribute>[];
+
+    double totalFor(String fileId, [CalculationAttributeType type = CalculationAttributeType.all]) =>
+        CalculationResult.totalOf(costs, printerCosts, materialCosts, fileId: fileId, type: type);
+
+    final handlingFee = c.rates.firstWhereOrNull(
+      (r) => r.attribute == _handlingFee || r.type == CalculationAttributeType.handlingFee,
+    );
+    final margin = c.rates.firstWhereOrNull((r) => r.type == CalculationAttributeType.margin);
+    final tax = c.rates.firstWhereOrNull((r) => r.type == CalculationAttributeType.tax);
+
+    for (final info in c.printInfos) {
+      final fileUsage = info.fileUsage;
+      final file = fileUsage?.file;
+      if (fileUsage == null || file == null) continue;
+
+      final double printTime =
+          file.printTime *
+          (fileUsage.multiplyPrintTimeWithQuantity ? fileUsage.quantity * fileUsage.printTimeQuantityFactor : 1.0);
+      printTimes.add(
+        CalculationAttribute(
+          attribute: file.fileName,
+          value: printTime,
+          type: CalculationAttributeType.machine,
+          item: CalculationAttributeItem.defaultItem,
+          target: CalculationAttributeTarget.file,
+          fileId: file.id,
+          fileName: file.fileName,
+        ),
+      );
+
+      if (handlingFee != null && handlingFee.value > 0 && handlingFee.applyPerFile) {
+        costs.add(
+          CalculationAttribute(
+            attribute: _handlingFee,
+            type: CalculationAttributeType.fixCost,
+            target: CalculationAttributeTarget.file,
+            value: handlingFee.value * fileUsage.quantity,
+            fileId: file.id,
+            fileName: file.fileName,
+          ),
+        );
+      }
+      if (c.failRate > 0) {
+        printTimes.add(
+          CalculationAttribute(
+            attribute: '${file.fileName}_FailRate',
+            type: CalculationAttributeType.machine,
+            item: CalculationAttributeItem.failRate,
+            target: CalculationAttributeTarget.file,
+            value: printTime * c.failRate / 100,
+            fileId: file.id,
+            fileName: file.fileName,
+          ),
+        );
+      }
+
+      double percentageUsage = 0;
+      for (final mu in info.materials) {
+        percentageUsage += mu.percentageValue;
+      }
+      if (percentageUsage > 1 || percentageUsage <= 0) {
+        throw MaterialShareException(percentageUsage);
+      }
+
+      for (final materialUsageInfo in info.materials) {
+        final material = materialUsageInfo.material;
+        if (material == null) continue;
+
+        double weight = 0;
+        final fileWeight = file.weight;
+        if (file.volume > 0) {
+          weight = file.volume * material.density;
+        } else if (fileWeight != null) {
+          weight = fileWeight.weight * fileWeight.unit.factor.toDouble();
+        }
+        // Needed material in g
+        final double used = weight * fileUsage.quantity * materialUsageInfo.percentageValue;
+        materialUsages.add(
+          CalculationAttribute(
+            attribute: material.name,
+            value: used,
+            type: CalculationAttributeType.material,
+            item: CalculationAttributeItem.defaultItem,
+            target: CalculationAttributeTarget.file,
+            fileId: file.id,
+            fileName: file.fileName,
+          ),
+        );
+        if (c.failRate > 0) {
+          materialUsages.add(
+            CalculationAttribute(
+              attribute: '${material.name}_FailRate',
+              value: used * c.failRate / 100,
+              type: CalculationAttributeType.material,
+              item: CalculationAttributeItem.failRate,
+              target: CalculationAttributeTarget.file,
+              fileId: file.id,
+              fileName: file.fileName,
+            ),
+          );
+        }
+
+        double refreshed = 0;
+        if (c.applyProcedureSpecificAdditions) {
+          if (material.materialFamily == Material3dFamily.powder) {
+            final attribute = c.procedureAttributes.firstWhereOrNull(
+              (a) => a.attribute == ProcedureAttribute.materialRefreshingRatio && a.level == CalculationLevel.material,
+            );
+            final minPowderNeeded = attribute?.parameters.firstWhereOrNull(
+              (p) => p.type == ProcedureParameter.minPowderNeeded,
+            );
+            if (minPowderNeeded != null) {
+              final powderInBuildArea = minPowderNeeded.value;
+              final refreshRatio = material.procedureAttributes.firstWhereOrNull(
+                (r) => r.attribute == ProcedureAttribute.materialRefreshingRatio,
+              );
+              if (refreshRatio != null) {
+                // PARITY: C# looks up the first usage with this material name,
+                // which may belong to an earlier file.
+                final printObject = materialUsages.firstWhereOrNull((u) => u.attribute == material.name);
+                if (printObject != null) {
+                  final kg = Unit3d.kilogram.factor.toDouble();
+                  final refreshedMaterial =
+                      (powderInBuildArea - (printObject.value * material.factorLToKg / kg)) * refreshRatio.value / 100;
+                  refreshed = refreshedMaterial / material.factorLToKg * kg;
+                } else {
+                  refreshed = 0;
+                }
+              }
+            }
+          }
+
+          for (final add in c.procedureAdditions.where(
+            (a) =>
+                a.targetFamily == material.materialFamily && a.target == ProcedureAdditionTarget.material && a.enabled,
+          )) {
+            materialCosts.add(
+              CalculationAttribute(
+                linkedId: material.id,
+                attribute: add.name,
+                type: CalculationAttributeType.procedureSpecificAddition,
+                target: CalculationAttributeTarget.file,
+                value: add.calculateCosts(),
+                fileId: file.id,
+                fileName: file.fileName,
+              ),
+            );
+          }
+        }
+
+        final pricePerGram = material.unitPrice / (material.packageSize * material.unit.factor.toDouble());
+
+        // PARITY: C# prices every material usage of this file (including the
+        // usages of materials handled before) with the current material.
+        final usagesOfFile = materialUsages.where((u) => u.fileId == file.id).toList();
+        for (final usage in usagesOfFile) {
+          materialCosts.add(
+            CalculationAttribute(
+              linkedId: material.id,
+              attribute: usage.item == CalculationAttributeItem.failRate ? '${material.name}_FailRate' : material.name,
+              type: CalculationAttributeType.material,
+              target: CalculationAttributeTarget.file,
+              item: usage.item,
+              value: usage.value * pricePerGram,
+              fileId: usage.fileId,
+              fileName: usage.fileName,
+            ),
+          );
+        }
+        if (refreshed > 0) {
+          materialCosts.add(
+            CalculationAttribute(
+              linkedId: material.id,
+              attribute: '${material.name} (Refreshed)',
+              type: CalculationAttributeType.material,
+              item: CalculationAttributeItem.powderRefresh,
+              target: CalculationAttributeTarget.file,
+              value: refreshed * pricePerGram,
+              fileId: file.id,
+              fileName: file.fileName,
+            ),
+          );
+        }
+      }
+
+      final printer = info.printer;
+      if (printer != null) {
+        final rate = printer.hourlyMachineRate;
+        for (final pt in printTimes.where((p) => p.fileId == file.id).toList()) {
+          if (rate != null) {
+            final machineCosts = rate.machineHourRate * pt.value;
+            if (machineCosts > 0) {
+              printerCosts.add(
+                CalculationAttribute(
+                  linkedId: printer.id,
+                  attribute: printer.name,
+                  type: CalculationAttributeType.machine,
+                  target: CalculationAttributeTarget.file,
+                  item: pt.item,
+                  value: machineCosts,
+                  fileId: pt.fileId,
+                  fileName: pt.fileName,
+                ),
+              );
+            }
+          }
+          if (c.applyEnergyCost) {
+            final consumption = ((pt.value * printer.powerConsumption) / 1000.0) / 100.0 * c.powerLevel;
+            final totalEnergyCost = consumption * c.energyCostsPerkWh;
+            if (totalEnergyCost > 0) {
+              printerCosts.add(
+                CalculationAttribute(
+                  linkedId: printer.id,
+                  attribute: printer.name,
+                  type: CalculationAttributeType.energy,
+                  target: CalculationAttributeTarget.file,
+                  item: pt.item,
+                  value: totalEnergyCost,
+                  fileId: pt.fileId,
+                  fileName: pt.fileName,
+                ),
+              );
+            }
+          }
+        }
+        if (c.applyProcedureSpecificAdditions) {
+          final attributes = c.procedureAttributes
+              .where((a) => a.family == printer.materialType && a.level == CalculationLevel.printer)
+              .toList();
+          for (final attribute in attributes) {
+            for (final parameter in attribute.parameters) {
+              final name = parameter.type.csharpName;
+              if (attribute.perFile ||
+                  printerCosts.firstWhereOrNull((a) => a.attribute == name && a.linkedId == printer.id) == null) {
+                printerCosts.add(
+                  CalculationAttribute(
+                    linkedId: printer.id,
+                    attribute: name,
+                    type: CalculationAttributeType.procedureSpecificAddition,
+                    target: CalculationAttributeTarget.file,
+                    value: attribute.perPiece ? parameter.value * fileUsage.quantity : parameter.value,
+                    fileId: file.id,
+                    fileName: file.fileName,
+                  ),
+                );
+              }
+            }
+          }
+          for (final add in c.procedureAdditions.where(
+            (a) => a.targetFamily == printer.materialType && a.target == ProcedureAdditionTarget.machine && a.enabled,
+          )) {
+            printerCosts.add(
+              CalculationAttribute(
+                linkedId: printer.id,
+                attribute: add.name,
+                type: CalculationAttributeType.procedureSpecificAddition,
+                target: CalculationAttributeTarget.file,
+                value: add.calculateCosts(),
+                fileId: file.id,
+                fileName: file.fileName,
+              ),
+            );
+          }
+        }
+      }
+
+      // Worksteps billed per piece
+      for (final wsu in c.workstepUsages.where((w) => w.workstep?.calculationType == CalculationType.perPiece)) {
+        final ws = wsu.workstep;
+        if (ws == null) continue;
+        costs.add(
+          CalculationAttribute(
+            linkedId: ws.id,
+            attribute: ws.name,
+            type: CalculationAttributeType.workstep,
+            target: CalculationAttributeTarget.file,
+            value: wsu.totalCosts * fileUsage.quantity,
+            fileId: file.id,
+            fileName: file.fileName,
+          ),
+        );
+      }
+
+      // Additional items linked to this file
+      for (final item in c.additionalItems.where((u) => u.linkedToFile)) {
+        final it = item.item;
+        if (it == null || file.id != item.file?.id) continue;
+        costs.add(
+          CalculationAttribute(
+            linkedId: item.id,
+            attribute: it.name,
+            type: CalculationAttributeType.additionalItem,
+            target: CalculationAttributeTarget.file,
+            value: it.pricePerPiece * item.quantity * fileUsage.quantity,
+            fileId: file.id,
+            fileName: file.fileName,
+          ),
+        );
+      }
+      // Items set on the print info
+      for (final item in info.items) {
+        final it = item.item;
+        if (it == null) continue;
+        costs.add(
+          CalculationAttribute(
+            linkedId: item.id,
+            attribute: it.name,
+            type: CalculationAttributeType.additionalItem,
+            target: CalculationAttributeTarget.file,
+            value: it.pricePerPiece * item.quantity * fileUsage.quantity,
+            fileId: file.id,
+            fileName: file.fileName,
+          ),
+        );
+      }
+
+      // Custom additions before the margin
+      for (final entry in _groupByOrder(c, CustomAdditionCalculationType.beforeApplyingMargin)) {
+        final costsSoFar = totalFor(file.id);
+        costs.add(
+          CalculationAttribute(
+            attribute: 'CustomAdditionPreMargin_Order${entry.key}',
+            type: CalculationAttributeType.customAddition,
+            target: CalculationAttributeTarget.file,
+            value: entry.value * costsSoFar / 100.0,
+            fileId: file.id,
+            fileName: file.fileName,
+          ),
+        );
+      }
+
+      // Margin
+      if (margin != null && !margin.skipForCalculation) {
+        double costsSoFar = totalFor(file.id);
+        if (c.applyEnhancedMarginSettings) {
+          double excluded = 0;
+          if (c.excludePrinterCostsFromMarginCalculation) {
+            excluded += totalFor(file.id, CalculationAttributeType.machine);
+          }
+          if (c.excludeMaterialCostsFromMarginCalculation) {
+            excluded += totalFor(file.id, CalculationAttributeType.material);
+          }
+          if (c.excludeWorkstepsFromMarginCalculation) {
+            excluded += totalFor(file.id, CalculationAttributeType.workstep);
+          }
+          if (excluded > 0) costsSoFar -= excluded;
+        }
+        // PARITY: C# subtracts the rate value itself, not the computed cost.
+        for (final r in c.rates.where((r) => r.skipForMargin && r.applyPerFile)) {
+          costsSoFar -= r.value;
+        }
+        final marginValue = costsSoFar * margin.value / (margin.isPercentageValue ? 100.0 : 1.0);
+        if (marginValue > 0) {
+          costs.add(
+            CalculationAttribute(
+              attribute: 'Margin',
+              type: CalculationAttributeType.margin,
+              target: CalculationAttributeTarget.file,
+              value: marginValue,
+              fileId: file.id,
+              fileName: file.fileName,
+            ),
+          );
+        }
+      }
+
+      // Custom additions after the margin
+      for (final entry in _groupByOrder(c, CustomAdditionCalculationType.afterApplyingMargin)) {
+        final costsSoFar = totalFor(file.id);
+        if (costsSoFar > 0) {
+          costs.add(
+            CalculationAttribute(
+              attribute: 'CustomAdditionPostMargin_Order${entry.key}',
+              type: CalculationAttributeType.customAddition,
+              target: CalculationAttributeTarget.file,
+              value: entry.value * costsSoFar / 100.0,
+              fileId: file.id,
+              fileName: file.fileName,
+            ),
+          );
+        }
+      }
+
+      // Tax per file
+      if (tax != null && !tax.skipForCalculation) {
+        final costsSoFar = totalFor(file.id);
+        final taxValue = costsSoFar * tax.value / (tax.isPercentageValue ? 100.0 : 1.0);
+        if (taxValue > 0) {
+          costs.add(
+            CalculationAttribute(
+              attribute: 'Tax',
+              type: CalculationAttributeType.tax,
+              target: CalculationAttributeTarget.file,
+              value: taxValue,
+              fileId: file.id,
+              fileName: file.fileName,
+            ),
+          );
+        }
+      }
+    }
+
+    // Handling fee once per project
+    if (handlingFee != null && handlingFee.value > 0 && !handlingFee.applyPerFile) {
+      costs.add(
+        CalculationAttribute(
+          attribute: _handlingFee,
+          type: CalculationAttributeType.fixCost,
+          target: CalculationAttributeTarget.project,
+          value: handlingFee.value,
+        ),
+      );
+      if (!handlingFee.skipForMargin && margin != null) {
+        final marginValue = handlingFee.value * margin.value / (margin.isPercentageValue ? 100.0 : 1.0);
+        if (marginValue > 0) {
+          costs.add(
+            CalculationAttribute(
+              attribute: 'Margin',
+              type: CalculationAttributeType.margin,
+              target: CalculationAttributeTarget.project,
+              value: marginValue,
+            ),
+          );
+        }
+      }
+    }
+
+    // Worksteps billed per job / hour
+    for (final wsu in c.workstepUsages.where((w) => w.workstep?.calculationType != CalculationType.perPiece)) {
+      final ws = wsu.workstep;
+      if (ws == null) continue;
+      costs.add(
+        CalculationAttribute(
+          linkedId: ws.id,
+          attribute: ws.name,
+          type: CalculationAttributeType.workstep,
+          target: CalculationAttributeTarget.project,
+          value: wsu.totalCosts,
+        ),
+      );
+    }
+
+    // Additional items not linked to a file
+    for (final item in c.additionalItems.where((u) => !u.linkedToFile)) {
+      final it = item.item;
+      if (it == null) continue;
+      costs.add(
+        CalculationAttribute(
+          linkedId: item.id,
+          attribute: it.name,
+          type: CalculationAttributeType.additionalItem,
+          target: CalculationAttributeTarget.project,
+          value: it.pricePerPiece * item.quantity,
+        ),
+      );
+    }
+
+    if (c.applyProcedureSpecificAdditions) {
+      for (final add in c.procedureAdditions.where(
+        (a) => a.targetFamily == c.procedure && a.target == ProcedureAdditionTarget.general && a.enabled,
+      )) {
+        costs.add(
+          CalculationAttribute(
+            attribute: add.name,
+            type: CalculationAttributeType.procedureSpecificAddition,
+            target: CalculationAttributeTarget.project,
+            value: add.calculateCosts(),
+          ),
+        );
+      }
+    }
+
+    // Tax on the costs that are not linked to a file
+    if (tax != null && !tax.skipForCalculation) {
+      double costsSoFar = 0;
+      for (final a in costs.where((a) => a.fileId == emptyId)) {
+        costsSoFar += a.value;
+      }
+      final taxValue = costsSoFar * tax.value / (tax.isPercentageValue ? 100.0 : 1.0);
+      if (taxValue > 0) {
+        costs.add(
+          CalculationAttribute(
+            attribute: 'Tax',
+            type: CalculationAttributeType.tax,
+            target: CalculationAttributeTarget.project,
+            value: taxValue,
+          ),
+        );
+      }
+    }
+
+    var totalQuantity = 0;
+    double totalVolume = 0;
+    for (final info in c.printInfos) {
+      totalQuantity += info.fileUsage?.quantity ?? 0;
+      totalVolume += info.fileUsage?.file?.volume ?? 0;
+    }
+
+    return CalculationResult(
+      printTimes: List.unmodifiable(printTimes),
+      materialUsages: List.unmodifiable(materialUsages),
+      overallMaterialCosts: List.unmodifiable(materialCosts),
+      overallPrinterCosts: List.unmodifiable(printerCosts),
+      costs: List.unmodifiable(costs),
+      totalQuantity: totalQuantity,
+      totalVolume: totalVolume,
+    );
+  }
+
+  /// Sums the percentages per order, ascending by order (C# `SortedDictionary`).
+  static List<MapEntry<int, double>> _groupByOrder(Calculation3d c, CustomAdditionCalculationType type) {
+    final map = <int, double>{};
+    for (final ca in c.customAdditions.where((a) => a.calculationType == type)) {
+      map[ca.order] = (map[ca.order] ?? 0) + ca.percentage;
+    }
+    final keys = map.keys.toList()..sort();
+    return [for (final k in keys) MapEntry(k, map[k]!)];
+  }
+}

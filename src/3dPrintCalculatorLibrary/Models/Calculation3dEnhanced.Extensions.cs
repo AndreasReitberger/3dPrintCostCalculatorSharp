@@ -440,12 +440,15 @@ namespace AndreasReitberger.Print3d.Models
                             }
                         }
 
-                        // Get all items where margin calculation is disabled.
-                        List<CalculationAttribute> skipMarginCalculation = Rates.Where(rate => rate.SkipForMargin && rate.ApplyPerFile).ToList();
-                        skipMarginCalculation.ForEach((item) =>
+                        // Exclude the per-file costs of rates that skip the margin (#270). Only the
+                        // handling fee creates such cost lines: subtract its cost for this file,
+                        // not the rate value (which ignores the quantity).
+                        if (handlingsFee is not null && handlingsFee.SkipForMargin && handlingsFee.ApplyPerFile)
                         {
-                            costsSoFar -= item.Value;
-                        });
+                            costsSoFar -= Costs?
+                                .Where(cost => cost.FileId == file.Id && cost.Attribute == "HandlingFee" && cost.Type == CalculationAttributeType.FixCost)
+                                .Sum(cost => cost.Value) ?? 0;
+                        }
 
                         double marginValue = costsSoFar * margin.Value / (margin.IsPercentageValue ? 100.0 : 1.0);
                         if (marginValue > 0)

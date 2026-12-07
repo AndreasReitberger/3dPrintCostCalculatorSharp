@@ -26,7 +26,6 @@ const _csharpQuirks = <CSharpQuirk>{
   CSharpQuirk.multiMaterialPricing,
   // #269
   // #270
-  CSharpQuirk.marginSkipRateValue,
   // #271
   // end
 };

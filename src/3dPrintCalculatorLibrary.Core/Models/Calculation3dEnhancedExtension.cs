@@ -145,7 +145,9 @@ namespace AndreasReitberger.Print3d.Core.Extension
         {
             if (!calculation.IsCalculated) return [];
             List<Calculation3dChartItem> costs = [.. calculation.Costs
-                .Where(cost => cost.Type == CalculationAttributeType.Margin || cost.Type == CalculationAttributeType.Tax || cost.Type == CalculationAttributeType.CustomAddition)
+                // Custom additions are listed by `GetCustomAdditionsCosts`. The handling fee is a fix
+                // cost and was missing in all lists, so `GetAllCosts` did not add up to `TotalCosts` (#282).
+                .Where(cost => cost.Type == CalculationAttributeType.Margin || cost.Type == CalculationAttributeType.Tax || cost.Type == CalculationAttributeType.FixCost)
                 .Select(cost => new Calculation3dChartItem()
                 {
                     Name = cost.Attribute,

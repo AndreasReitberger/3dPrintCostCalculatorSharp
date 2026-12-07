@@ -2780,6 +2780,151 @@
       }
     },
     {
+      "name": "package_size_and_quantity_zero",
+      "calculation": {
+        "id": "00000000-0000-4000-8000-000000286013",
+        "name": "package_size_and_quantity_zero",
+        "applyProcedureSpecificAdditions": true,
+        "procedure": "filament",
+        "printInfos": [
+          {
+            "id": "00000000-0000-4000-8000-000000286008",
+            "name": "part.gcode",
+            "fileUsage": {
+              "id": "00000000-0000-4000-8000-000000286009",
+              "file": {
+                "id": "00000000-0000-4000-8000-000000286001",
+                "name": "part.gcode",
+                "fileName": "part.gcode",
+                "volume": 12.5,
+                "printTime": 3.25,
+                "weight": {
+                  "weight": -1,
+                  "unit": "gram"
+                }
+              },
+              "quantity": 1,
+              "multiplyPrintTimeWithQuantity": true,
+              "printTimeQuantityFactor": 1.0
+            },
+            "printer": {
+              "id": "00000000-0000-4000-8000-000000286002",
+              "model": "MK4",
+              "manufacturer": {
+                "id": "00000000-0000-4000-8000-000000286003",
+                "name": "Prusa"
+              },
+              "materialType": "filament",
+              "powerConsumption": 120.0,
+              "width": 250.0,
+              "depth": 210.0,
+              "height": 220.0,
+              "hourlyMachineRate": {
+                "id": "00000000-0000-4000-8000-000000286004",
+                "name": "Rate",
+                "perYear": true,
+                "machineHours": 2000.0,
+                "replacementCosts": 800.0,
+                "usefulLifeYears": 4,
+                "interestRate": 3.0,
+                "maintenanceCosts": 50.0,
+                "locationCosts": 20.0,
+                "energyCosts": 0.0,
+                "additionalCosts": 10.0,
+                "maintenanceCostsVariable": 5.0,
+                "energyCostsVariable": 0.0,
+                "additionalCostsVariable": 0.0,
+                "fixMachineHourRate": -1.0
+              }
+            },
+            "materials": [
+              {
+                "id": "00000000-0000-4000-8000-000000286006",
+                "material": {
+                  "id": "00000000-0000-4000-8000-000000286005",
+                  "name": "Unknown package",
+                  "unit": "kilogram",
+                  "packageSize": 0.0,
+                  "density": 1.24,
+                  "unitPrice": 24.99,
+                  "materialFamily": "filament",
+                  "factorLToKg": 1.0,
+                  "procedureAttributes": []
+                },
+                "percentageValue": 0.5
+              },
+              {
+                "id": "00000000-0000-4000-8000-000000286007",
+                "material": {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "PLA Black",
+                  "unit": "kilogram",
+                  "packageSize": 1.0,
+                  "density": 1.24,
+                  "unitPrice": 24.99,
+                  "materialFamily": "filament",
+                  "factorLToKg": 1.0,
+                  "procedureAttributes": []
+                },
+                "percentageValue": 0.5
+              }
+            ],
+            "items": []
+          }
+        ],
+        "additionalItems": [
+          {
+            "id": "00000000-0000-4000-8000-000000286010",
+            "item": {
+              "id": "00000000-0000-4000-8000-000000286011",
+              "name": "Free sample",
+              "packagePrice": 3.0,
+              "packageSize": 0.0
+            },
+            "quantity": 2.0
+          }
+        ],
+        "procedureAdditions": [
+          {
+            "id": "00000000-0000-4000-8000-000000286012",
+            "name": "Package quantity not set",
+            "targetFamily": "filament",
+            "target": "general",
+            "parameters": [
+              {
+                "type": "consumableGoods",
+                "price": 4,
+                "quantityInPackage": 0,
+                "amountTakenForCalculation": 1
+              },
+              {
+                "type": "replacementCosts",
+                "price": 20,
+                "quantityInPackage": 2,
+                "wearFactor": 1
+              }
+            ]
+          }
+        ],
+        "rates": [
+          {
+            "attribute": "Margin",
+            "type": "margin",
+            "value": 10.0,
+            "isPercentageValue": true,
+            "skipForCalculation": false
+          },
+          {
+            "attribute": "Tax",
+            "type": "tax",
+            "value": 19.0,
+            "isPercentageValue": true,
+            "skipForCalculation": false
+          }
+        ]
+      }
+    },
+    {
       "name": "procedure_attributes_printer_level",
       "calculation": {
         "id": "00000000-0000-4000-8000-000000000275",
@@ -3819,6 +3964,123 @@
             },
             "materials": [],
             "items": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "shares_with_rounding_error",
+      "calculation": {
+        "id": "00000000-0000-4000-8000-000000283011",
+        "name": "shares_with_rounding_error",
+        "printInfos": [
+          {
+            "id": "00000000-0000-4000-8000-000000283009",
+            "name": "part.gcode",
+            "fileUsage": {
+              "id": "00000000-0000-4000-8000-000000283010",
+              "file": {
+                "id": "00000000-0000-4000-8000-000000283001",
+                "name": "part.gcode",
+                "fileName": "part.gcode",
+                "volume": 30.0,
+                "printTime": 3.25,
+                "weight": {
+                  "weight": -1,
+                  "unit": "gram"
+                }
+              },
+              "quantity": 2,
+              "multiplyPrintTimeWithQuantity": true,
+              "printTimeQuantityFactor": 1.0
+            },
+            "printer": {
+              "id": "00000000-0000-4000-8000-000000283002",
+              "model": "MK4",
+              "manufacturer": {
+                "id": "00000000-0000-4000-8000-000000283003",
+                "name": "Prusa"
+              },
+              "materialType": "filament",
+              "powerConsumption": 120.0,
+              "width": 250.0,
+              "depth": 210.0,
+              "height": 220.0,
+              "hourlyMachineRate": {
+                "id": "00000000-0000-4000-8000-000000283004",
+                "name": "Rate",
+                "perYear": true,
+                "machineHours": 2000.0,
+                "replacementCosts": 800.0,
+                "usefulLifeYears": 4,
+                "interestRate": 3.0,
+                "maintenanceCosts": 50.0,
+                "locationCosts": 20.0,
+                "energyCosts": 0.0,
+                "additionalCosts": 10.0,
+                "maintenanceCostsVariable": 5.0,
+                "energyCostsVariable": 0.0,
+                "additionalCostsVariable": 0.0,
+                "fixMachineHourRate": -1.0
+              }
+            },
+            "materials": [
+              {
+                "id": "00000000-0000-4000-8000-000000283005",
+                "material": {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "PLA Black",
+                  "unit": "kilogram",
+                  "packageSize": 1.0,
+                  "density": 1.24,
+                  "unitPrice": 24.99,
+                  "materialFamily": "filament",
+                  "factorLToKg": 1.0,
+                  "procedureAttributes": []
+                },
+                "percentageValue": 0.34
+              },
+              {
+                "id": "00000000-0000-4000-8000-000000283006",
+                "material": {
+                  "id": "00000000-0000-4000-8000-000000000002",
+                  "name": "PETG Blue",
+                  "unit": "kilogram",
+                  "packageSize": 1.0,
+                  "density": 1.27,
+                  "unitPrice": 29.9,
+                  "materialFamily": "filament",
+                  "factorLToKg": 1.0,
+                  "procedureAttributes": []
+                },
+                "percentageValue": 0.56
+              },
+              {
+                "id": "00000000-0000-4000-8000-000000283008",
+                "material": {
+                  "id": "00000000-0000-4000-8000-000000283007",
+                  "name": "ASA Grey",
+                  "unit": "kilogram",
+                  "packageSize": 1.0,
+                  "density": 1.07,
+                  "unitPrice": 27.5,
+                  "materialFamily": "filament",
+                  "factorLToKg": 1.0,
+                  "procedureAttributes": []
+                },
+                "percentageValue": 0.1
+              }
+            ],
+            "items": []
+          }
+        ],
+        "rates": [
+          {
+            "attribute": "Margin",
+            "type": "margin",
+            "value": 10.0,
+            "isPercentageValue": true,
+            "skipForCalculation": false
           }
         ]
       }

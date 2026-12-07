@@ -78,6 +78,8 @@ namespace AndreasReitberger.Print3d.Core
             foreach (IProcedureCalculationParameter para in Parameters)
 #endif
             {
+                // A package quantity of 0 (not set) gives no costs instead of a division by zero (#286).
+                if (para.QuantityInPackage <= 0) continue;
                 switch (para.Type)
                 {
                     case ProcedureCalculationType.ReplacementCosts:

@@ -38,6 +38,10 @@ class MaterialShareException implements Exception {
 abstract final class CostCalculator {
   static const _handlingFee = 'HandlingFee';
 
+  /// Rounding error allowed when the material shares of a print info are
+  /// checked against 1 (= 100 %).
+  static const materialShareTolerance = 1e-9;
+
   /// Calculates the costs of [c].
   ///
   /// [quirks] selects the C# errors to reproduce. When it is null,
@@ -45,6 +49,7 @@ abstract final class CostCalculator {
   static CalculationResult calculate(Calculation3d c, {bool legacyCompatible = false, Set<CSharpQuirk>? quirks}) {
     final q = quirks ?? (legacyCompatible ? CSharpQuirk.values.toSet() : const <CSharpQuirk>{});
     final lastParameterOnly = q.contains(CSharpQuirk.procedureAdditionLastParameter);
+    final linesByFileId = q.contains(CSharpQuirk.sameFileInSeveralPrintInfos);
     final printTimes = <CalculationAttribute>[];
     final materialUsages = <CalculationAttribute>[];
     final materialCosts = <CalculationAttribute>[];
@@ -64,6 +69,21 @@ abstract final class CostCalculator {
       final fileUsage = info.fileUsage;
       final file = fileUsage?.file;
       if (fileUsage == null || file == null) continue;
+
+      // FIX(#280): the lines of this print info start here. C# selected them by
+      // file id, which also picks up earlier print infos with the same file.
+      final printTimesStart = printTimes.length;
+      final costsStart = costs.length;
+      final printerCostsStart = printerCosts.length;
+      final materialCostsStart = materialCosts.length;
+      double infoTotal([CalculationAttributeType type = CalculationAttributeType.all]) => linesByFileId
+          ? totalFor(file.id, type)
+          : CalculationResult.totalOf(
+              costs.sublist(costsStart),
+              printerCosts.sublist(printerCostsStart),
+              materialCosts.sublist(materialCostsStart),
+              type: type,
+            );
 
       final double printTime =
           file.printTime *
@@ -110,7 +130,8 @@ abstract final class CostCalculator {
       for (final mu in info.materials) {
         percentageUsage += mu.percentageValue;
       }
-      if (percentageUsage > 1 || percentageUsage <= 0) {
+      // FIX(#283): allow a rounding error, e.g. 0.34 + 0.56 + 0.1 = 1.0000000000000002.
+      if (percentageUsage > 1 + materialShareTolerance || percentageUsage <= 0) {
         throw MaterialShareException(percentageUsage);
       }
 
@@ -205,7 +226,9 @@ abstract final class CostCalculator {
           }
         }
 
-        final pricePerGram = material.unitPrice / (material.packageSize * material.unit.factor.toDouble());
+        // FIX(#286): a package size of 0 gives no price instead of a division by zero.
+        final packageInGram = material.packageSize * material.unit.factor.toDouble();
+        final pricePerGram = packageInGram > 0 ? material.unitPrice / packageInGram : 0.0;
 
         // FIX(#268): price only the usages of the current material. C# prices
         // all usages of the file collected so far with the current material.
@@ -245,7 +268,10 @@ abstract final class CostCalculator {
       final printer = info.printer;
       if (printer != null) {
         final rate = printer.hourlyMachineRate;
-        for (final pt in printTimes.where((p) => p.fileId == file.id).toList()) {
+        final infoPrintTimes = linesByFileId
+            ? printTimes.where((p) => p.fileId == file.id).toList()
+            : printTimes.sublist(printTimesStart);
+        for (final pt in infoPrintTimes) {
           if (rate != null) {
             final machineCosts = rate.machineHourRate * pt.value;
             if (machineCosts > 0) {
@@ -375,7 +401,7 @@ abstract final class CostCalculator {
 
       // Custom additions before the margin
       for (final entry in _groupByOrder(c, CustomAdditionCalculationType.beforeApplyingMargin)) {
-        final costsSoFar = totalFor(file.id);
+        final costsSoFar = infoTotal();
         costs.add(
           CalculationAttribute(
             attribute: 'CustomAdditionPreMargin_Order${entry.key}',
@@ -390,17 +416,17 @@ abstract final class CostCalculator {
 
       // Margin
       if (margin != null && !margin.skipForCalculation) {
-        double costsSoFar = totalFor(file.id);
+        double costsSoFar = infoTotal();
         if (c.applyEnhancedMarginSettings) {
           double excluded = 0;
           if (c.excludePrinterCostsFromMarginCalculation) {
-            excluded += totalFor(file.id, CalculationAttributeType.machine);
+            excluded += infoTotal(CalculationAttributeType.machine);
           }
           if (c.excludeMaterialCostsFromMarginCalculation) {
-            excluded += totalFor(file.id, CalculationAttributeType.material);
+            excluded += infoTotal(CalculationAttributeType.material);
           }
           if (c.excludeWorkstepsFromMarginCalculation) {
-            excluded += totalFor(file.id, CalculationAttributeType.workstep);
+            excluded += infoTotal(CalculationAttributeType.workstep);
           }
           if (excluded > 0) costsSoFar -= excluded;
         }
@@ -411,7 +437,7 @@ abstract final class CostCalculator {
         } else if (handlingFee != null && handlingFee.skipForMargin && handlingFee.applyPerFile) {
           // FIX(#270): exclude the handling fee cost of this file. C# subtracts
           // the value of every flagged rate, not the cost it produced.
-          for (final a in costs) {
+          for (final a in linesByFileId ? costs : costs.sublist(costsStart)) {
             if (a.fileId == file.id && a.attribute == _handlingFee && a.type == CalculationAttributeType.fixCost) {
               costsSoFar -= a.value;
             }
@@ -434,7 +460,7 @@ abstract final class CostCalculator {
 
       // Custom additions after the margin
       for (final entry in _groupByOrder(c, CustomAdditionCalculationType.afterApplyingMargin)) {
-        final costsSoFar = totalFor(file.id);
+        final costsSoFar = infoTotal();
         if (costsSoFar > 0) {
           costs.add(
             CalculationAttribute(
@@ -451,7 +477,7 @@ abstract final class CostCalculator {
 
       // Tax per file
       if (tax != null && !tax.skipForCalculation) {
-        final costsSoFar = totalFor(file.id);
+        final costsSoFar = infoTotal();
         final taxValue = costsSoFar * tax.value / (tax.isPercentageValue ? 100.0 : 1.0);
         if (taxValue > 0) {
           costs.add(
@@ -478,7 +504,11 @@ abstract final class CostCalculator {
           value: handlingFee.value,
         ),
       );
-      if (!handlingFee.skipForMargin && margin != null) {
+      // FIX(#281): respect `skipForCalculation` of the margin, as the per-file
+      // margins do. C# added this margin even if the margin was skipped.
+      if (!handlingFee.skipForMargin &&
+          margin != null &&
+          (!margin.skipForCalculation || q.contains(CSharpQuirk.projectFeeMarginIgnoresSkip))) {
         final marginValue = handlingFee.value * margin.value / (margin.isPercentageValue ? 100.0 : 1.0);
         if (marginValue > 0) {
           costs.add(

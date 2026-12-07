@@ -24,14 +24,12 @@ namespace AndreasReitberger.Print3d.SQLite
                     _databaseHandler.DatabaseAsync = new(con);
                     _databaseHandler.IsInitialized = true;
 
-                    List<Type> existingTables = [.. _databaseHandler.DatabaseAsync.TableMappings.Select(mapping => mapping.MappedType)];
-                    List<Type> changedTables = [.. _databaseHandler.Tables.Except(existingTables)];
-
-                    if (changedTables.Count > 0)
-                    {
-                        await _databaseHandler.CreateTablesAsync(changedTables);
-                    }
-                    else if (_databaseHandler.Tables?.Count == 0)
+                    // `TableMappings` is a cache shared by all connections of the process,
+                    // so it does not tell which tables exist in this database file.
+                    // `CreateTablesAsync` creates missing tables and migrates existing ones.
+                    if (_databaseHandler.Tables?.Count > 0)
+                        await _databaseHandler.CreateTablesAsync(_databaseHandler.Tables);
+                    else
                         await _databaseHandler.InitTablesAsync();
                 }
                 return _databaseHandler;
@@ -46,14 +44,10 @@ namespace AndreasReitberger.Print3d.SQLite
                     _databaseHandler.DatabaseAsync = new(con);
                     _databaseHandler.IsInitialized = true;
 
-                    List<Type> existingTables = [.. _databaseHandler.DatabaseAsync.TableMappings.Select(mapping => mapping.MappedType)];
-                    List<Type> changedTables = [.. _databaseHandler.Tables.Except(existingTables)];
-
-                    if (changedTables.Count > 0)
-                    {
-                        _databaseHandler.CreateTablesAsync(changedTables);
-                    }
-                    else if (_databaseHandler.Tables?.Count == 0)
+                    // See `BuildAsync`: always create or migrate the configured tables.
+                    if (_databaseHandler.Tables?.Count > 0)
+                        _databaseHandler.CreateTables(_databaseHandler.Tables);
+                    else
                         _databaseHandler.InitTables();
                 }
                 return _databaseHandler;

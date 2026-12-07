@@ -1387,8 +1387,8 @@ namespace AndreasReitberger.NUnitTest
                         .WithTables([typeof(Material3dType), typeof(Material3d)])
                         //.WithPassphrase(key)
                         .BuildAsync();
-                    mappings = handler.GetTableMappings();
-                    types = await handler.GetMaterialTypesWithChildrenAsync();
+                    mappings = handlerUnseure.GetTableMappings();
+                    types = await handlerUnseure.GetMaterialTypesWithChildrenAsync();
 
                     Assert.Fail("Building without the key should throw an exception");
                 }
@@ -1435,7 +1435,7 @@ namespace AndreasReitberger.NUnitTest
         {
             try
             {
-                string databasePath = "testdatabase_secure.db";
+                string databasePath = "testdatabase_secure_rekey.db";
                 if (File.Exists(databasePath))
                     File.Delete(databasePath);
 
@@ -1481,8 +1481,8 @@ namespace AndreasReitberger.NUnitTest
                         .WithTables([typeof(Material3dType), typeof(Material3d)])
                         .WithPassphrase(key)
                         .BuildAsync();
-                    types = await handler2.GetMaterialTypesWithChildrenAsync();
-                    await handler2.CloseDatabaseAsync();
+                    types = await handler3.GetMaterialTypesWithChildrenAsync();
+                    await handler3.CloseDatabaseAsync();
                     Assert.Fail("Should throw on wrong key");
                 }
                 catch (SQLiteException sqlite_exc)

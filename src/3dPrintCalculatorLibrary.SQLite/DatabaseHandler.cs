@@ -383,7 +383,9 @@ namespace AndreasReitberger.Print3d.SQLite
         }
 
         public Task CloseAsync() => DatabaseAsync.CloseAsync();
-        public void Close() => DatabaseAsync?.CloseAsync();
+        // Wait until the connection is closed (#285). sqlite-net pools connections by path (not by key),
+        // so a handler built right afterwards for the same file could get the connection that is still open.
+        public void Close() => DatabaseAsync?.CloseAsync().GetAwaiter().GetResult();
 
         public void Dispose()
         {

@@ -38,6 +38,10 @@ class MaterialShareException implements Exception {
 abstract final class CostCalculator {
   static const _handlingFee = 'HandlingFee';
 
+  /// Rounding error allowed when the material shares of a print info are
+  /// checked against 1 (= 100 %).
+  static const materialShareTolerance = 1e-9;
+
   /// Calculates the costs of [c].
   ///
   /// [quirks] selects the C# errors to reproduce. When it is null,
@@ -110,7 +114,8 @@ abstract final class CostCalculator {
       for (final mu in info.materials) {
         percentageUsage += mu.percentageValue;
       }
-      if (percentageUsage > 1 || percentageUsage <= 0) {
+      // FIX(#283): allow a rounding error, e.g. 0.34 + 0.56 + 0.1 = 1.0000000000000002.
+      if (percentageUsage > 1 + materialShareTolerance || percentageUsage <= 0) {
         throw MaterialShareException(percentageUsage);
       }
 

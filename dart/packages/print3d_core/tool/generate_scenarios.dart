@@ -688,6 +688,28 @@ List<Map<String, Object?>> handWritten() {
       'printInfos': [info(file: file(), printer: printer(), materials: [])],
     }),
   );
+  // Own id range, so the ids of the scenarios after it do not shift (#283).
+  final countBefore283 = _counter;
+  _counter = 283000;
+  s.add(
+    calc('shares_with_rounding_error', {
+      'printInfos': [
+        info(
+          file: file(volume: 30),
+          printer: printer(),
+          // 0.34 + 0.56 + 0.1 = 1.0000000000000002
+          materials: [
+            usage(pla, 0.34),
+            usage(petg, 0.56),
+            usage(material(name: 'ASA Grey', density: 1.07, unitPrice: 27.5), 0.1),
+          ],
+          quantity: 2,
+        ),
+      ],
+      'rates': [margin(10)],
+    }),
+  );
+  _counter = countBefore283;
   s.add(
     calc('info_without_file', {
       'printInfos': [

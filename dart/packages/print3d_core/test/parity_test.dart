@@ -24,7 +24,6 @@ const _tolerance = 1e-9;
 const _csharpQuirks = <CSharpQuirk>{
   // #268
   // #269
-  CSharpQuirk.powderRefreshFirstUsage,
   // #270
   // #271
   // end

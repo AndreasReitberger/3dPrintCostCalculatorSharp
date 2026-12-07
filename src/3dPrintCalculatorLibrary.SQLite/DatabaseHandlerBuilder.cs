@@ -22,15 +22,26 @@ namespace AndreasReitberger.Print3d.SQLite
                     SQLiteConnectionString con =
                         new(_databaseHandler.DatabasePath, true, key: _databaseHandler.Passphrase);
                     _databaseHandler.DatabaseAsync = new(con);
-                    _databaseHandler.IsInitialized = true;
 
-                    // `TableMappings` is a cache shared by all connections of the process,
-                    // so it does not tell which tables exist in this database file.
-                    // `CreateTablesAsync` creates missing tables and migrates existing ones.
-                    if (_databaseHandler.Tables?.Count > 0)
-                        await _databaseHandler.CreateTablesAsync(_databaseHandler.Tables);
-                    else
-                        await _databaseHandler.InitTablesAsync();
+                    try
+                    {
+                        // `TableMappings` is a cache shared by all connections of the process,
+                        // so it does not tell which tables exist in this database file.
+                        // `CreateTablesAsync` creates missing tables and migrates existing ones.
+                        if (_databaseHandler.Tables?.Count > 0)
+                            await _databaseHandler.CreateTablesAsync(_databaseHandler.Tables);
+                        else
+                            await _databaseHandler.InitTablesAsync();
+                    }
+                    catch
+                    {
+                        // E.g. a wrong key. Close the connection, otherwise it stays in the pool of
+                        // sqlite-net (keyed by path only): the file stays locked (on Windows), and the
+                        // next handler for this file gets this connection with the wrong key.
+                        await _databaseHandler.DatabaseAsync.CloseAsync();
+                        throw;
+                    }
+                    _databaseHandler.IsInitialized = true;
                 }
                 return _databaseHandler;
             }
@@ -42,13 +53,22 @@ namespace AndreasReitberger.Print3d.SQLite
                     SQLiteConnectionString con =
                         new(_databaseHandler.DatabasePath, true, key: _databaseHandler.Passphrase);
                     _databaseHandler.DatabaseAsync = new(con);
-                    _databaseHandler.IsInitialized = true;
 
-                    // See `BuildAsync`: always create or migrate the configured tables.
-                    if (_databaseHandler.Tables?.Count > 0)
-                        _databaseHandler.CreateTables(_databaseHandler.Tables);
-                    else
-                        _databaseHandler.InitTables();
+                    try
+                    {
+                        // See `BuildAsync`: always create or migrate the configured tables.
+                        if (_databaseHandler.Tables?.Count > 0)
+                            _databaseHandler.CreateTables(_databaseHandler.Tables);
+                        else
+                            _databaseHandler.InitTables();
+                    }
+                    catch
+                    {
+                        // See `BuildAsync`: do not leave the connection open in the pool.
+                        _databaseHandler.DatabaseAsync.CloseAsync().GetAwaiter().GetResult();
+                        throw;
+                    }
+                    _databaseHandler.IsInitialized = true;
                 }
                 return _databaseHandler;
             }

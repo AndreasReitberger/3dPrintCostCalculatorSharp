@@ -353,17 +353,13 @@ namespace AndreasReitberger.Print3d.SQLite
         {
             // Bases on: https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/encryption?tabs=netcore-cli
             SQLiteConnectionWithLock con = DatabaseAsync.GetConnection();
-            SQLiteCommand command = con
-                .CreateCommand(
-                    "SELECT quote($newPassword);",
-                    new Dictionary<string, object>() { { "$newPassword", newPassword } }
-                    );
-            string quotedNewPassword = command.ExecuteScalar<string>();
-            command = con
-                .CreateCommand(
-                    $"PRAGMA rekey = {quotedNewPassword}"
-                    );
-            command.ExecuteNonQuery();
+            using (con.Lock())
+            {
+                string quotedNewPassword = con.ExecuteScalar<string>("SELECT quote(?);", newPassword);
+                // SQLCipher answers `PRAGMA rekey` with a row ("ok"). `ExecuteNonQuery` treats a
+                // returned row as an error ("not an error"), so read it as a scalar (#279).
+                con.ExecuteScalar<string>($"PRAGMA rekey = {quotedNewPassword}");
+            }
         }
 
         public async Task RekeyDatabaseAsync(string newPassword)
@@ -371,11 +367,13 @@ namespace AndreasReitberger.Print3d.SQLite
             try
             {
                 // Bases on: https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/encryption?tabs=netcore-cli
+                // Pass the password as a parameter (#279). Putting it into the SQL text broke
+                // on passwords with a quote and allowed SQL injection.
                 string quotedNewPassword = await DatabaseAsync
-                    .ExecuteScalarAsync<string>(
-                        $"SELECT quote('{newPassword}');"
-                        );
-                await DatabaseAsync.ExecuteAsync($"PRAGMA rekey = {quotedNewPassword}");
+                    .ExecuteScalarAsync<string>("SELECT quote(?);", newPassword);
+                // SQLCipher answers `PRAGMA rekey` with a row ("ok"). `ExecuteAsync` treats a
+                // returned row as an error ("not an error"), so read it as a scalar.
+                await DatabaseAsync.ExecuteScalarAsync<string>($"PRAGMA rekey = {quotedNewPassword}");
             }
             catch (Exception exc)
             {

@@ -547,7 +547,8 @@ namespace AndreasReitberger.Print3d.Core
                     FileId = Guid.Empty,
                     FileName = string.Empty,
                 });
-                if (handlingsFee?.SkipForMargin == false && margin is not null)
+                // A margin that is skipped for the calculation must not be added here either (#281).
+                if (handlingsFee?.SkipForMargin == false && margin is not null && !margin.SkipForCalculation)
                 {
                     double marginValue = handlingsFee.Value * margin.Value / (margin.IsPercentageValue ? 100.0 : 1.0);
                     if (marginValue > 0)

@@ -22,4 +22,8 @@ enum CSharpQuirk {
 
   /// #271: procedure additions only keep the cost of their last parameter.
   procedureAdditionLastParameter,
+
+  /// #281: the margin on a handling fee applied once per project ignores
+  /// `skipForCalculation` of the margin.
+  projectFeeMarginIgnoresSkip,
 }

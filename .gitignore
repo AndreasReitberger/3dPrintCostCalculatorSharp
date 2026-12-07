@@ -360,3 +360,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Dart workspace packages (the NuGet "packages" rule above must not hide them)
+!dart/packages/*

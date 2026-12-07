@@ -1,0 +1,8 @@
+name: print3d_workspace
+publish_to: none
+environment:
+  sdk: ^3.8.0
+workspace:
+  - packages/print3d_core
+dev_dependencies:
+  lints: ^6.0.0

@@ -5,6 +5,7 @@ import '../json.dart';
 import '../models/calculation_attribute.dart';
 import 'calculation.dart';
 import 'calculation_result.dart';
+import 'csharp_quirk.dart';
 
 /// Thrown when the material shares of a print info do not add up to a value
 /// in (0, 1]. Mirrors the `ArgumentOutOfRangeException` of the C# library.
@@ -31,12 +32,19 @@ class MaterialShareException implements Exception {
 /// - #270: the margin base subtracts the rate value instead of the cost.
 /// - #271: procedure additions only keep their last parameter.
 ///
-/// With `legacyCompatible: true` the C# behaviour is reproduced exactly, for
+/// Each error can be reproduced with [CSharpQuirk]. `legacyCompatible: true`
+/// reproduces all of them, which matches C# version 2.0.0 exactly, for
 /// example to compare with totals stored by the MAUI app.
 abstract final class CostCalculator {
   static const _handlingFee = 'HandlingFee';
 
-  static CalculationResult calculate(Calculation3d c, {bool legacyCompatible = false}) {
+  /// Calculates the costs of [c].
+  ///
+  /// [quirks] selects the C# errors to reproduce. When it is null,
+  /// [legacyCompatible] selects all of them (true) or none (false).
+  static CalculationResult calculate(Calculation3d c, {bool legacyCompatible = false, Set<CSharpQuirk>? quirks}) {
+    final q = quirks ?? (legacyCompatible ? CSharpQuirk.values.toSet() : const <CSharpQuirk>{});
+    final lastParameterOnly = q.contains(CSharpQuirk.procedureAdditionLastParameter);
     final printTimes = <CalculationAttribute>[];
     final materialUsages = <CalculationAttribute>[];
     final materialCosts = <CalculationAttribute>[];
@@ -164,7 +172,7 @@ abstract final class CostCalculator {
               if (refreshRatio != null) {
                 // FIX(#269): use the amount of this material in this file. C#
                 // takes the first usage with this name, possibly of another file.
-                final printObject = legacyCompatible
+                final printObject = q.contains(CSharpQuirk.powderRefreshFirstUsage)
                     ? materialUsages.firstWhereOrNull((u) => u.attribute == material.name)
                     : currentUsages.first;
                 if (printObject != null) {
@@ -189,7 +197,7 @@ abstract final class CostCalculator {
                 attribute: add.name,
                 type: CalculationAttributeType.procedureSpecificAddition,
                 target: CalculationAttributeTarget.file,
-                value: add.calculateCosts(legacyCompatible: legacyCompatible),
+                value: add.calculateCosts(legacyCompatible: lastParameterOnly),
                 fileId: file.id,
                 fileName: file.fileName,
               ),
@@ -201,7 +209,7 @@ abstract final class CostCalculator {
 
         // FIX(#268): price only the usages of the current material. C# prices
         // all usages of the file collected so far with the current material.
-        final usagesToPrice = legacyCompatible
+        final usagesToPrice = q.contains(CSharpQuirk.multiMaterialPricing)
             ? materialUsages.where((u) => u.fileId == file.id).toList()
             : currentUsages;
         for (final usage in usagesToPrice) {
@@ -306,7 +314,7 @@ abstract final class CostCalculator {
                 attribute: add.name,
                 type: CalculationAttributeType.procedureSpecificAddition,
                 target: CalculationAttributeTarget.file,
-                value: add.calculateCosts(legacyCompatible: legacyCompatible),
+                value: add.calculateCosts(legacyCompatible: lastParameterOnly),
                 fileId: file.id,
                 fileName: file.fileName,
               ),
@@ -396,7 +404,7 @@ abstract final class CostCalculator {
           }
           if (excluded > 0) costsSoFar -= excluded;
         }
-        if (legacyCompatible) {
+        if (q.contains(CSharpQuirk.marginSkipRateValue)) {
           for (final r in c.rates.where((r) => r.skipForMargin && r.applyPerFile)) {
             costsSoFar -= r.value;
           }
@@ -524,7 +532,7 @@ abstract final class CostCalculator {
             attribute: add.name,
             type: CalculationAttributeType.procedureSpecificAddition,
             target: CalculationAttributeTarget.project,
-            value: add.calculateCosts(legacyCompatible: legacyCompatible),
+            value: add.calculateCosts(legacyCompatible: lastParameterOnly),
           ),
         );
       }

@@ -673,6 +673,36 @@ namespace AndreasReitberger.NUnitTest
         }
 
         [Test]
+        public async Task DatabaseBuilderCreatesTablesForEachDatabaseTest()
+        {
+            // Regression test for #272: the builder used the process-wide table mapping cache
+            // to decide which tables exist, so a second database file never got its tables.
+            string[] paths = ["testdatabase_builder_a.db", "testdatabase_builder_b.db"];
+            foreach (string path in paths)
+            {
+                if (File.Exists(path)) File.Delete(path);
+            }
+
+            using (DatabaseHandler first = await new DatabaseHandler.DatabaseHandlerBuilder()
+                .WithDatabasePath(paths[0])
+                .WithTables([typeof(Manufacturer)])
+                .BuildAsync())
+            {
+                await first.DatabaseAsync.InsertAsync(new Manufacturer { Name = "First" });
+                Assert.That(await first.DatabaseAsync.Table<Manufacturer>().CountAsync(), Is.EqualTo(1));
+            }
+
+            using (DatabaseHandler second = new DatabaseHandler.DatabaseHandlerBuilder()
+                .WithDatabasePath(paths[1])
+                .WithTables([typeof(Manufacturer)])
+                .Build())
+            {
+                await second.DatabaseAsync.InsertAsync(new Manufacturer { Name = "Second" });
+                Assert.That(await second.DatabaseAsync.Table<Manufacturer>().CountAsync(), Is.EqualTo(1));
+            }
+        }
+
+        [Test]
         public async Task Item3dTests()
         {
             try

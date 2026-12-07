@@ -1,0 +1,5 @@
+.dart_tool/
+build/
+pubspec_overrides.yaml
+coverage/
+pubspec.lock

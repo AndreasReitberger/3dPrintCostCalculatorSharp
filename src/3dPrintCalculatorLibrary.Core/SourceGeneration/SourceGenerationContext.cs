@@ -1,4 +1,6 @@
-﻿#if SQL
+﻿// The library itself still has to use the obsolete Calculation3d until it is removed (#298).
+#pragma warning disable CS0618
+#if SQL
 using AndreasReitberger.Print3d.SQLite.Events;
 using AndreasReitberger.Print3d.SQLite.Settings;
 

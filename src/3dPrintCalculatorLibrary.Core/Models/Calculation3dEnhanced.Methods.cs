@@ -39,7 +39,6 @@ namespace AndreasReitberger.Print3d.Core
         public override void CalculateCosts()
         {
             ClearCalculation();
-            int quantity = PrintInfos.Select(f => f.FileUsage).Select(file => file?.Quantity ?? 0).ToList().Sum();
             // Add the handling fee based on the file quantity
             ICalculationAttribute? handlingsFee = Rates?.FirstOrDefault(costs => costs.Attribute == "HandlingFee" || costs.Type == CalculationAttributeType.HandlingFee);
             ICalculationAttribute? margin = Rates?.FirstOrDefault(costs => costs.Type == CalculationAttributeType.Margin);
@@ -270,7 +269,7 @@ namespace AndreasReitberger.Print3d.Core
                                 double machineHourRate = Convert.ToDouble(printer.HourlyMachineRate.CalcMachineHourRate) * pt.Value;
                                 if (machineHourRate > 0)
                                 {
-                                    OverallPrinterCosts?.Add(new CalculationAttribute()
+                                    OverallPrinterCosts.Add(new CalculationAttribute()
                                     {
                                         LinkedId = printer.Id,
                                         Attribute = printer.Name,
@@ -290,7 +289,7 @@ namespace AndreasReitberger.Print3d.Core
                                 double totalEnergyCost = consumption * EnergyCostsPerkWh;
                                 if (totalEnergyCost > 0)
                                 {
-                                    OverallPrinterCosts?.Add(new CalculationAttribute()
+                                    OverallPrinterCosts.Add(new CalculationAttribute()
                                     {
                                         LinkedId = printer.Id,
                                         Attribute = printer.Name,
@@ -317,10 +316,10 @@ namespace AndreasReitberger.Print3d.Core
                             {
                                 foreach (ICalculationProcedureParameter parameter in attribute.Parameters)
                                 {
-                                    if (attribute.PerFile || (OverallPrinterCosts?
+                                    if (attribute.PerFile || (OverallPrinterCosts
                                             .FirstOrDefault(attr => attr.Attribute == parameter.Type.ToString() && attr.LinkedId == printer.Id) is null))
                                     {
-                                        OverallPrinterCosts?.Add(new CalculationAttribute()
+                                        OverallPrinterCosts.Add(new CalculationAttribute()
                                         {
                                             LinkedId = printer.Id,
                                             Attribute = parameter.Type.ToString(),
@@ -345,7 +344,7 @@ namespace AndreasReitberger.Print3d.Core
                                 foreach (IProcedureAddition add in procedureAdditions)
                                 {
                                     double costs = add.CalculateCosts();
-                                    OverallPrinterCosts?.Add(new CalculationAttribute()
+                                    OverallPrinterCosts.Add(new CalculationAttribute()
                                     {
                                         LinkedId = printer.Id,
                                         Attribute = add.Name,
@@ -487,10 +486,10 @@ namespace AndreasReitberger.Print3d.Core
                         // not the rate value (which ignores the quantity).
                         if (handlingsFee is not null && handlingsFee.SkipForMargin && handlingsFee.ApplyPerFile)
                         {
-                            costsSoFar -= Costs?
+                            costsSoFar -= Costs
                                 .Skip(costsStart)
                                 .Where(cost => cost.Attribute == "HandlingFee" && cost.Type == CalculationAttributeType.FixCost)
-                                .Sum(cost => cost.Value) ?? 0;
+                                .Sum(cost => cost.Value);
                         }
 
                         double marginValue = costsSoFar * margin.Value / (margin.IsPercentageValue ? 100.0 : 1.0);

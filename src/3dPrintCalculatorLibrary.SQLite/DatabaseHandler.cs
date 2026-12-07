@@ -84,7 +84,9 @@ namespace AndreasReitberger.Print3d.SQLite
             typeof(CalculationProcedureAttribute),
             typeof(CalculationProcedureParameter),
             typeof(CalculationProcedureParameterAddition),
+#pragma warning disable CS0618 // The table of the obsolete Calculation3d stays until the class is removed (#298)
             typeof(Calculation3d),
+#pragma warning restore CS0618
             typeof(Calculation3dEnhanced),
             typeof(Printer3dCalculation3d),
             typeof(Material3dCalculation3d),

@@ -1,4 +1,6 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿// The library itself still has to use the obsolete Calculation3d until it is removed (#298).
+#pragma warning disable CS0618
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AndreasReitberger.Print3d.SQLite.MaterialAdditions
 {

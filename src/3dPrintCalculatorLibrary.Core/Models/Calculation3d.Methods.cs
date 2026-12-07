@@ -110,7 +110,7 @@ namespace AndreasReitberger.Print3d.Core
                     double _material = _weight * file.Quantity;
                     MaterialUsages?.Add(new CalculationAttribute()
                     {
-                        Attribute = Material.Name,
+                        Attribute = Material?.Name ?? string.Empty,
                         Value = _material,
                         Type = CalculationAttributeType.Material,
                         Item = CalculationAttributeItem.Default,
@@ -174,7 +174,7 @@ namespace AndreasReitberger.Print3d.Core
                             // Custom procedure additions
                             if (ProcedureAdditions?.Count > 0)
                             {
-                                IEnumerable<IProcedureAddition>? procedureAdditions = ProcedureAdditions?
+                                IEnumerable<IProcedureAddition> procedureAdditions = ProcedureAdditions
                                     .Where(addition => addition.TargetFamily == material.MaterialFamily
                                         && addition.Target == ProcedureAdditionTarget.Material
                                         && addition.Enabled
@@ -246,7 +246,7 @@ namespace AndreasReitberger.Print3d.Core
                     foreach (IPrinter3d? printer in Printers)
                     {
                         Printer ??= printer as Printer3d;               
-                        foreach (ICalculationAttribute? pt in PrintTimes?.Where(pt => pt.FileId == file.Id))
+                        foreach (ICalculationAttribute? pt in PrintTimes?.Where(pt => pt.FileId == file.Id) ?? [])
                         {
                             // Calculate the machine costs based on the hourly machine rate
                             if (pt is not null && printer?.HourlyMachineRate is not null)
@@ -268,7 +268,7 @@ namespace AndreasReitberger.Print3d.Core
                                 }
                             }
                             // Add energy costs if applied
-                            if (ApplyEnergyCost)
+                            if (ApplyEnergyCost && pt is not null)
                             {
                                 double consumption = Convert.ToDouble(pt.Value * Convert.ToDouble(printer?.PowerConsumption) / 1000.0) / 100.0 * Convert.ToDouble(PowerLevel);
                                 double totalEnergyCost = consumption * EnergyCostsPerkWh;
@@ -316,7 +316,7 @@ namespace AndreasReitberger.Print3d.Core
                             // Custom procedure additions
                             if (ProcedureAdditions?.Count > 0)
                             {
-                                IEnumerable<IProcedureAddition>? procedureAdditions = ProcedureAdditions?
+                                IEnumerable<IProcedureAddition> procedureAdditions = ProcedureAdditions
                                     .Where(addition => addition.TargetFamily == printer?.MaterialType
                                         && addition.Target == ProcedureAdditionTarget.Machine
                                         && addition.Enabled
@@ -612,7 +612,7 @@ namespace AndreasReitberger.Print3d.Core
                 // Custom additions
                 if (ProcedureAdditions?.Count > 0)
                 {
-                    IEnumerable<IProcedureAddition>? procedureAdditions = ProcedureAdditions?
+                    IEnumerable<IProcedureAddition> procedureAdditions = ProcedureAdditions
                         .Where(addition => addition.TargetFamily == Procedure
                             && addition.Target == ProcedureAdditionTarget.General
                             && addition.Enabled

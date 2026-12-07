@@ -72,9 +72,12 @@ library:
 | [#271](https://github.com/AndreasReitberger/3dPrintCostCalculatorSharp/issues/271) | `ProcedureAddition.CalculateCosts()` only keeps the last parameter. | Sums all parameters. |
 
 `CostCalculator.calculate(calc, legacyCompatible: true)` reproduces the C#
-results exactly. The parity test uses it, and the Flutter app can use it to
-compare with totals stored by the MAUI app. Once the C# library is fixed and
-the vectors are regenerated, the parity test can switch to the default mode.
+2.0.0 results exactly. The Flutter app can use it to compare with totals
+stored by the MAUI app. `quirks: {CSharpQuirk.…}` reproduces single errors.
+
+The parity test reproduces only the errors the C# library still has
+(`_csharpQuirks` in `test/parity_test.dart`). Each C# fix removes its entry
+and regenerates `expected.json`.
 
 ## Not yet ported
 

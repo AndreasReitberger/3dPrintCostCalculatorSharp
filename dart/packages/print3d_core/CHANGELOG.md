@@ -1,3 +1,8 @@
+## Unreleased
+
+- `CSharpQuirk` and `CostCalculator.calculate(quirks: …)` reproduce single
+  C# errors. The parity test follows the C# fixes one by one.
+
 ## 0.1.0
 
 - Initial port of the models and the `Calculation3dEnhanced` cost calculation

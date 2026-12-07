@@ -3,10 +3,29 @@ name: Build and Publish
 
 on:
   pull_request:
+    paths:
+      - 'src/**'
+      - 'common.props'
+      - 'conditions.props'
+      - '.github/workflows/dotnet_build_publish.yml'
   push:
     branches: [ main ]
+    paths:
+      - 'src/**'
+      - 'common.props'
+      - 'conditions.props'
+      - '.github/workflows/dotnet_build_publish.yml'
   release:
     types: [published]
+  workflow_dispatch:
+
+# A newer push to the same branch or PR cancels the running build. Releases are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'release' && github.run_id || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -16,17 +35,11 @@ jobs:
     runs-on: windows-latest
     steps:
     - name: Checkout
-      uses: actions/checkout@v2
+      uses: actions/checkout@v4
     - name: Setup .NET
-      uses: actions/setup-dotnet@v3
+      uses: actions/setup-dotnet@v4
       with:
         dotnet-version: 10.0.x
-    - name: Install .NET MAUI
-      shell: pwsh
-      run: |
-        & dotnet nuget locals all --clear
-#        & dotnet workload install maui --source https://api.nuget.org/v3/index.json
-#        & dotnet workload install android ios maccatalyst tvos macos maui wasm-tools maui-maccatalyst --source https://api.nuget.org/v3/index.json
     - name: Build
       run: dotnet build --configuration Release ./src 
     - name: Package NuGets
@@ -40,8 +53,9 @@ jobs:
         echo "PACKAGE VERSION: $VERSION"
         
         New-Item -ItemType Directory -Force -Path .\artifacts
-        dotnet pack --output ./artifacts --configuration Release ./src/3dPrintCalculatorLibrary.Core/3dPrintCalculatorLibrary.Core.csproj       
-        dotnet pack --output ./artifacts --configuration Release ./src/3dPrintCalculatorLibrary.SQLite/3dPrintCalculatorLibrary.SQLite.csproj
+        # Already built in Release above
+        dotnet pack --no-build --output ./artifacts --configuration Release ./src/3dPrintCalculatorLibrary.Core/3dPrintCalculatorLibrary.Core.csproj
+        dotnet pack --no-build --output ./artifacts --configuration Release ./src/3dPrintCalculatorLibrary.SQLite/3dPrintCalculatorLibrary.SQLite.csproj
 #        dotnet pack --output ./artifacts --configuration Release -p:PackageVersion=$VERSION ./src/Print3dServer.Core/Print3dServer.Core.csproj
 #        echo "::set-output name=pkgverci::$VERSION"
         
@@ -62,7 +76,7 @@ jobs:
 #        with:
 #          name: NuGet
 #      - name: Setup .NET
-#        uses: actions/setup-dotnet@v3
+#        uses: actions/setup-dotnet@v4
 #        with:
 #          dotnet-version: '10.0.x'
 #      - name: Push NuGet

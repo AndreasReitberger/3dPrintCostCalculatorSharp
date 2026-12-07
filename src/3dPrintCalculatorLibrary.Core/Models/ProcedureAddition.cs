@@ -81,10 +81,10 @@ namespace AndreasReitberger.Print3d.Core
                 switch (para.Type)
                 {
                     case ProcedureCalculationType.ReplacementCosts:
-                        costs = ((para.Price / para.QuantityInPackage) / 100) * para.WearFactor;
+                        costs += ((para.Price / para.QuantityInPackage) / 100) * para.WearFactor;
                         break;
                     case ProcedureCalculationType.ConsumableGoods:
-                        costs = (para.Price / para.QuantityInPackage) * para.AmountTakenForCalculation;
+                        costs += (para.Price / para.QuantityInPackage) * para.AmountTakenForCalculation;
                         break;
                     default:
                         break;

@@ -28,7 +28,6 @@ const _csharpQuirks = <CSharpQuirk>{
   // #270
   CSharpQuirk.marginSkipRateValue,
   // #271
-  CSharpQuirk.procedureAdditionLastParameter,
   // end
 };
 

@@ -96,6 +96,7 @@ static class Map
             ExcludePrinterCostsFromMarginCalculation = B(o, "excludePrinterCostsFromMarginCalculation"),
             ExcludeMaterialCostsFromMarginCalculation = B(o, "excludeMaterialCostsFromMarginCalculation"),
             ExcludeWorkstepsFromMarginCalculation = B(o, "excludeWorkstepsFromMarginCalculation"),
+            ApplyMarginToProjectCosts = B(o, "applyMarginToProjectCosts"),
             ApplyProcedureSpecificAdditions = B(o, "applyProcedureSpecificAdditions"),
             Procedure = E(o, "procedure", Material3dFamily.Misc),
         };

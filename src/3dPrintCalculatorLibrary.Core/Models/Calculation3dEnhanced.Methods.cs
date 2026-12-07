@@ -687,6 +687,31 @@ namespace AndreasReitberger.Print3d.Core
                 }
             }
 
+            // Margin on the project-level costs, if enabled (#302)
+            if (ApplyMarginToProjectCosts && margin is not null && !margin.SkipForCalculation)
+            {
+                double projectCosts = Costs
+                    .Where(cost => cost.FileId == Guid.Empty && cost.Target == CalculationAttributeTarget.Project)
+                    .Where(cost => cost.Type == CalculationAttributeType.AdditionalItem
+                        || cost.Type == CalculationAttributeType.ProcedureSpecificAddition
+                        || (cost.Type == CalculationAttributeType.Workstep
+                            && !(ApplyEnhancedMarginSettings && ExcludeWorkstepsFromMarginCalculation)))
+                    .Sum(cost => cost.Value);
+                double marginValue = projectCosts * margin.Value / (margin.IsPercentageValue ? 100.0 : 1.0);
+                if (marginValue > 0)
+                {
+                    Costs.Add(new CalculationAttribute()
+                    {
+                        Attribute = "Margin",
+                        Type = CalculationAttributeType.Margin,
+                        Target = CalculationAttributeTarget.Project,
+                        Value = marginValue,
+                        FileId = Guid.Empty,
+                        FileName = string.Empty,
+                    });
+                }
+            }
+
             // Add the tax for the unlinked file costs
             if (tax != null && !tax.SkipForCalculation)
             {

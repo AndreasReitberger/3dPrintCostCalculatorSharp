@@ -84,6 +84,7 @@ namespace AndreasReitberger.Print3d.Core.Interfaces
         public bool ExcludePrinterCostsFromMarginCalculation { get; set; }
         public bool ExcludeMaterialCostsFromMarginCalculation { get; set; }
         public bool ExcludeWorkstepsFromMarginCalculation { get; set; }
+        public bool ApplyMarginToProjectCosts { get; set; }
         #endregion
 
         #region ProcedureSpecific

@@ -759,6 +759,49 @@ List<Map<String, Object?>> handWritten() {
       'workstepUsages': [workstep('Setup', 12, 'perJob', 1)],
     }),
   );
+  // Own id range, so the ids of the other scenarios do not shift (#302).
+  final countBefore302 = _counter;
+  _counter = 302000;
+  Map<String, Object?> projectCosts(String name, Map<String, Object?> extra) => calc(name, {
+    'applyMarginToProjectCosts': true,
+    'applyProcedureSpecificAdditions': true,
+    'procedure': 'filament',
+    'printInfos': [
+      info(file: file(), printer: printer(), materials: [usage(pla)], quantity: 3),
+    ],
+    'workstepUsages': [workstep('Setup', 12, 'perJob', 1), workstep('Sanding', 2.5, 'perPiece', 3)],
+    'additionalItems': [item('Box', 9.9, 10, 2)],
+    'procedureAdditions': [
+      {
+        'id': id(),
+        'name': 'Nozzle wear',
+        'targetFamily': 'filament',
+        'target': 'general',
+        'parameters': [
+          {'type': 'replacementCosts', 'price': 20, 'quantityInPackage': 2, 'wearFactor': 1},
+        ],
+      },
+    ],
+    ...extra,
+  });
+  s.add(
+    projectCosts('margin_on_project_costs', {
+      'rates': [margin(15), tax(19), handling(4)],
+    }),
+  );
+  s.add(
+    projectCosts('margin_on_project_costs_without_worksteps', {
+      'applyEnhancedMarginSettings': true,
+      'excludeWorkstepsFromMarginCalculation': true,
+      'rates': [margin(15), tax(19)],
+    }),
+  );
+  s.add(
+    projectCosts('margin_on_project_costs_skipped', {
+      'rates': [margin(15, skip: true), tax(19)],
+    }),
+  );
+  _counter = countBefore302;
   return s;
 }
 

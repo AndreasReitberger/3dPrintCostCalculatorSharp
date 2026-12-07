@@ -568,6 +568,33 @@ abstract final class CostCalculator {
       }
     }
 
+    // Margin on the project-level costs, if enabled (#302)
+    if (c.applyMarginToProjectCosts && margin != null && !margin.skipForCalculation) {
+      final excludeWorksteps = c.applyEnhancedMarginSettings && c.excludeWorkstepsFromMarginCalculation;
+      double projectCosts = 0;
+      for (final a in costs.where(
+        (a) =>
+            a.fileId == emptyId &&
+            a.target == CalculationAttributeTarget.project &&
+            (a.type == CalculationAttributeType.additionalItem ||
+                a.type == CalculationAttributeType.procedureSpecificAddition ||
+                (a.type == CalculationAttributeType.workstep && !excludeWorksteps)),
+      )) {
+        projectCosts += a.value;
+      }
+      final marginValue = projectCosts * margin.value / (margin.isPercentageValue ? 100.0 : 1.0);
+      if (marginValue > 0) {
+        costs.add(
+          CalculationAttribute(
+            attribute: 'Margin',
+            type: CalculationAttributeType.margin,
+            target: CalculationAttributeTarget.project,
+            value: marginValue,
+          ),
+        );
+      }
+    }
+
     // Tax on the costs that are not linked to a file
     if (tax != null && !tax.skipForCalculation) {
       double costsSoFar = 0;

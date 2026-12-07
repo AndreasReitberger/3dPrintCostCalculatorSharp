@@ -287,6 +287,13 @@ namespace AndreasReitberger.Print3d.Core
         [ObservableProperty]
         public partial bool ExcludeWorkstepsFromMarginCalculation { get; set; } = false;
 
+        /// <summary>
+        /// Also applies the margin to the project-level costs: worksteps per job, additional items
+        /// that are not linked to a file and general procedure additions (#302).
+        /// </summary>
+        [ObservableProperty]
+        public partial bool ApplyMarginToProjectCosts { get; set; } = false;
+
         #endregion
 
         #region ProcedureSpecific

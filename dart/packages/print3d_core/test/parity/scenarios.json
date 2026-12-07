@@ -4223,6 +4223,480 @@
       }
     },
     {
+      "name": "margin_on_project_costs",
+      "calculation": {
+        "id": "00000000-0000-4000-8000-000000302015",
+        "name": "margin_on_project_costs",
+        "applyMarginToProjectCosts": true,
+        "applyProcedureSpecificAdditions": true,
+        "procedure": "filament",
+        "printInfos": [
+          {
+            "id": "00000000-0000-4000-8000-000000302006",
+            "name": "part.gcode",
+            "fileUsage": {
+              "id": "00000000-0000-4000-8000-000000302007",
+              "file": {
+                "id": "00000000-0000-4000-8000-000000302001",
+                "name": "part.gcode",
+                "fileName": "part.gcode",
+                "volume": 12.5,
+                "printTime": 3.25,
+                "weight": {
+                  "weight": -1,
+                  "unit": "gram"
+                }
+              },
+              "quantity": 3,
+              "multiplyPrintTimeWithQuantity": true,
+              "printTimeQuantityFactor": 1.0
+            },
+            "printer": {
+              "id": "00000000-0000-4000-8000-000000302002",
+              "model": "MK4",
+              "manufacturer": {
+                "id": "00000000-0000-4000-8000-000000302003",
+                "name": "Prusa"
+              },
+              "materialType": "filament",
+              "powerConsumption": 120.0,
+              "width": 250.0,
+              "depth": 210.0,
+              "height": 220.0,
+              "hourlyMachineRate": {
+                "id": "00000000-0000-4000-8000-000000302004",
+                "name": "Rate",
+                "perYear": true,
+                "machineHours": 2000.0,
+                "replacementCosts": 800.0,
+                "usefulLifeYears": 4,
+                "interestRate": 3.0,
+                "maintenanceCosts": 50.0,
+                "locationCosts": 20.0,
+                "energyCosts": 0.0,
+                "additionalCosts": 10.0,
+                "maintenanceCostsVariable": 5.0,
+                "energyCostsVariable": 0.0,
+                "additionalCostsVariable": 0.0,
+                "fixMachineHourRate": -1.0
+              }
+            },
+            "materials": [
+              {
+                "id": "00000000-0000-4000-8000-000000302005",
+                "material": {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "PLA Black",
+                  "unit": "kilogram",
+                  "packageSize": 1.0,
+                  "density": 1.24,
+                  "unitPrice": 24.99,
+                  "materialFamily": "filament",
+                  "factorLToKg": 1.0,
+                  "procedureAttributes": []
+                },
+                "percentageValue": 1.0
+              }
+            ],
+            "items": []
+          }
+        ],
+        "workstepUsages": [
+          {
+            "id": "00000000-0000-4000-8000-000000302008",
+            "workstep": {
+              "id": "00000000-0000-4000-8000-000000302009",
+              "name": "Setup",
+              "price": 12.0,
+              "calculationType": "perJob",
+              "type": "post"
+            },
+            "usageParameter": {
+              "parameterType": "quantity",
+              "value": 1.0
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000302010",
+            "workstep": {
+              "id": "00000000-0000-4000-8000-000000302011",
+              "name": "Sanding",
+              "price": 2.5,
+              "calculationType": "perPiece",
+              "type": "post"
+            },
+            "usageParameter": {
+              "parameterType": "quantity",
+              "value": 3.0
+            }
+          }
+        ],
+        "additionalItems": [
+          {
+            "id": "00000000-0000-4000-8000-000000302012",
+            "item": {
+              "id": "00000000-0000-4000-8000-000000302013",
+              "name": "Box",
+              "packagePrice": 9.9,
+              "packageSize": 10.0
+            },
+            "quantity": 2.0
+          }
+        ],
+        "procedureAdditions": [
+          {
+            "id": "00000000-0000-4000-8000-000000302014",
+            "name": "Nozzle wear",
+            "targetFamily": "filament",
+            "target": "general",
+            "parameters": [
+              {
+                "type": "replacementCosts",
+                "price": 20,
+                "quantityInPackage": 2,
+                "wearFactor": 1
+              }
+            ]
+          }
+        ],
+        "rates": [
+          {
+            "attribute": "Margin",
+            "type": "margin",
+            "value": 15.0,
+            "isPercentageValue": true,
+            "skipForCalculation": false
+          },
+          {
+            "attribute": "Tax",
+            "type": "tax",
+            "value": 19.0,
+            "isPercentageValue": true,
+            "skipForCalculation": false
+          },
+          {
+            "attribute": "HandlingFee",
+            "type": "handlingFee",
+            "value": 4.0,
+            "applyPerFile": false,
+            "skipForMargin": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "margin_on_project_costs_without_worksteps",
+      "calculation": {
+        "id": "00000000-0000-4000-8000-000000302030",
+        "name": "margin_on_project_costs_without_worksteps",
+        "applyMarginToProjectCosts": true,
+        "applyProcedureSpecificAdditions": true,
+        "procedure": "filament",
+        "printInfos": [
+          {
+            "id": "00000000-0000-4000-8000-000000302021",
+            "name": "part.gcode",
+            "fileUsage": {
+              "id": "00000000-0000-4000-8000-000000302022",
+              "file": {
+                "id": "00000000-0000-4000-8000-000000302016",
+                "name": "part.gcode",
+                "fileName": "part.gcode",
+                "volume": 12.5,
+                "printTime": 3.25,
+                "weight": {
+                  "weight": -1,
+                  "unit": "gram"
+                }
+              },
+              "quantity": 3,
+              "multiplyPrintTimeWithQuantity": true,
+              "printTimeQuantityFactor": 1.0
+            },
+            "printer": {
+              "id": "00000000-0000-4000-8000-000000302017",
+              "model": "MK4",
+              "manufacturer": {
+                "id": "00000000-0000-4000-8000-000000302018",
+                "name": "Prusa"
+              },
+              "materialType": "filament",
+              "powerConsumption": 120.0,
+              "width": 250.0,
+              "depth": 210.0,
+              "height": 220.0,
+              "hourlyMachineRate": {
+                "id": "00000000-0000-4000-8000-000000302019",
+                "name": "Rate",
+                "perYear": true,
+                "machineHours": 2000.0,
+                "replacementCosts": 800.0,
+                "usefulLifeYears": 4,
+                "interestRate": 3.0,
+                "maintenanceCosts": 50.0,
+                "locationCosts": 20.0,
+                "energyCosts": 0.0,
+                "additionalCosts": 10.0,
+                "maintenanceCostsVariable": 5.0,
+                "energyCostsVariable": 0.0,
+                "additionalCostsVariable": 0.0,
+                "fixMachineHourRate": -1.0
+              }
+            },
+            "materials": [
+              {
+                "id": "00000000-0000-4000-8000-000000302020",
+                "material": {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "PLA Black",
+                  "unit": "kilogram",
+                  "packageSize": 1.0,
+                  "density": 1.24,
+                  "unitPrice": 24.99,
+                  "materialFamily": "filament",
+                  "factorLToKg": 1.0,
+                  "procedureAttributes": []
+                },
+                "percentageValue": 1.0
+              }
+            ],
+            "items": []
+          }
+        ],
+        "workstepUsages": [
+          {
+            "id": "00000000-0000-4000-8000-000000302023",
+            "workstep": {
+              "id": "00000000-0000-4000-8000-000000302024",
+              "name": "Setup",
+              "price": 12.0,
+              "calculationType": "perJob",
+              "type": "post"
+            },
+            "usageParameter": {
+              "parameterType": "quantity",
+              "value": 1.0
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000302025",
+            "workstep": {
+              "id": "00000000-0000-4000-8000-000000302026",
+              "name": "Sanding",
+              "price": 2.5,
+              "calculationType": "perPiece",
+              "type": "post"
+            },
+            "usageParameter": {
+              "parameterType": "quantity",
+              "value": 3.0
+            }
+          }
+        ],
+        "additionalItems": [
+          {
+            "id": "00000000-0000-4000-8000-000000302027",
+            "item": {
+              "id": "00000000-0000-4000-8000-000000302028",
+              "name": "Box",
+              "packagePrice": 9.9,
+              "packageSize": 10.0
+            },
+            "quantity": 2.0
+          }
+        ],
+        "procedureAdditions": [
+          {
+            "id": "00000000-0000-4000-8000-000000302029",
+            "name": "Nozzle wear",
+            "targetFamily": "filament",
+            "target": "general",
+            "parameters": [
+              {
+                "type": "replacementCosts",
+                "price": 20,
+                "quantityInPackage": 2,
+                "wearFactor": 1
+              }
+            ]
+          }
+        ],
+        "applyEnhancedMarginSettings": true,
+        "excludeWorkstepsFromMarginCalculation": true,
+        "rates": [
+          {
+            "attribute": "Margin",
+            "type": "margin",
+            "value": 15.0,
+            "isPercentageValue": true,
+            "skipForCalculation": false
+          },
+          {
+            "attribute": "Tax",
+            "type": "tax",
+            "value": 19.0,
+            "isPercentageValue": true,
+            "skipForCalculation": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "margin_on_project_costs_skipped",
+      "calculation": {
+        "id": "00000000-0000-4000-8000-000000302045",
+        "name": "margin_on_project_costs_skipped",
+        "applyMarginToProjectCosts": true,
+        "applyProcedureSpecificAdditions": true,
+        "procedure": "filament",
+        "printInfos": [
+          {
+            "id": "00000000-0000-4000-8000-000000302036",
+            "name": "part.gcode",
+            "fileUsage": {
+              "id": "00000000-0000-4000-8000-000000302037",
+              "file": {
+                "id": "00000000-0000-4000-8000-000000302031",
+                "name": "part.gcode",
+                "fileName": "part.gcode",
+                "volume": 12.5,
+                "printTime": 3.25,
+                "weight": {
+                  "weight": -1,
+                  "unit": "gram"
+                }
+              },
+              "quantity": 3,
+              "multiplyPrintTimeWithQuantity": true,
+              "printTimeQuantityFactor": 1.0
+            },
+            "printer": {
+              "id": "00000000-0000-4000-8000-000000302032",
+              "model": "MK4",
+              "manufacturer": {
+                "id": "00000000-0000-4000-8000-000000302033",
+                "name": "Prusa"
+              },
+              "materialType": "filament",
+              "powerConsumption": 120.0,
+              "width": 250.0,
+              "depth": 210.0,
+              "height": 220.0,
+              "hourlyMachineRate": {
+                "id": "00000000-0000-4000-8000-000000302034",
+                "name": "Rate",
+                "perYear": true,
+                "machineHours": 2000.0,
+                "replacementCosts": 800.0,
+                "usefulLifeYears": 4,
+                "interestRate": 3.0,
+                "maintenanceCosts": 50.0,
+                "locationCosts": 20.0,
+                "energyCosts": 0.0,
+                "additionalCosts": 10.0,
+                "maintenanceCostsVariable": 5.0,
+                "energyCostsVariable": 0.0,
+                "additionalCostsVariable": 0.0,
+                "fixMachineHourRate": -1.0
+              }
+            },
+            "materials": [
+              {
+                "id": "00000000-0000-4000-8000-000000302035",
+                "material": {
+                  "id": "00000000-0000-4000-8000-000000000001",
+                  "name": "PLA Black",
+                  "unit": "kilogram",
+                  "packageSize": 1.0,
+                  "density": 1.24,
+                  "unitPrice": 24.99,
+                  "materialFamily": "filament",
+                  "factorLToKg": 1.0,
+                  "procedureAttributes": []
+                },
+                "percentageValue": 1.0
+              }
+            ],
+            "items": []
+          }
+        ],
+        "workstepUsages": [
+          {
+            "id": "00000000-0000-4000-8000-000000302038",
+            "workstep": {
+              "id": "00000000-0000-4000-8000-000000302039",
+              "name": "Setup",
+              "price": 12.0,
+              "calculationType": "perJob",
+              "type": "post"
+            },
+            "usageParameter": {
+              "parameterType": "quantity",
+              "value": 1.0
+            }
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000302040",
+            "workstep": {
+              "id": "00000000-0000-4000-8000-000000302041",
+              "name": "Sanding",
+              "price": 2.5,
+              "calculationType": "perPiece",
+              "type": "post"
+            },
+            "usageParameter": {
+              "parameterType": "quantity",
+              "value": 3.0
+            }
+          }
+        ],
+        "additionalItems": [
+          {
+            "id": "00000000-0000-4000-8000-000000302042",
+            "item": {
+              "id": "00000000-0000-4000-8000-000000302043",
+              "name": "Box",
+              "packagePrice": 9.9,
+              "packageSize": 10.0
+            },
+            "quantity": 2.0
+          }
+        ],
+        "procedureAdditions": [
+          {
+            "id": "00000000-0000-4000-8000-000000302044",
+            "name": "Nozzle wear",
+            "targetFamily": "filament",
+            "target": "general",
+            "parameters": [
+              {
+                "type": "replacementCosts",
+                "price": 20,
+                "quantityInPackage": 2,
+                "wearFactor": 1
+              }
+            ]
+          }
+        ],
+        "rates": [
+          {
+            "attribute": "Margin",
+            "type": "margin",
+            "value": 15.0,
+            "isPercentageValue": true,
+            "skipForCalculation": true
+          },
+          {
+            "attribute": "Tax",
+            "type": "tax",
+            "value": 19.0,
+            "isPercentageValue": true,
+            "skipForCalculation": false
+          }
+        ]
+      }
+    },
+    {
       "name": "random_0",
       "calculation": {
         "id": "00000000-0000-4000-8000-000000000398",

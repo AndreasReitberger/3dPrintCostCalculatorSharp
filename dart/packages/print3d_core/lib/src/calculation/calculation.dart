@@ -34,6 +34,7 @@ class Calculation3d {
     this.excludePrinterCostsFromMarginCalculation = false,
     this.excludeMaterialCostsFromMarginCalculation = false,
     this.excludeWorkstepsFromMarginCalculation = false,
+    this.applyMarginToProjectCosts = false,
     this.applyProcedureSpecificAdditions = false,
     this.procedure = Material3dFamily.misc,
     this.procedureAttributes = const [],
@@ -61,6 +62,7 @@ class Calculation3d {
       excludePrinterCostsFromMarginCalculation: readBool(json, 'excludePrinterCostsFromMarginCalculation'),
       excludeMaterialCostsFromMarginCalculation: readBool(json, 'excludeMaterialCostsFromMarginCalculation'),
       excludeWorkstepsFromMarginCalculation: readBool(json, 'excludeWorkstepsFromMarginCalculation'),
+      applyMarginToProjectCosts: readBool(json, 'applyMarginToProjectCosts'),
       applyProcedureSpecificAdditions: readBool(json, 'applyProcedureSpecificAdditions'),
       procedure: readEnum(json, 'procedure', Material3dFamily.values, Material3dFamily.misc),
       procedureAttributes: readList(json, 'procedureAttributes', CalculationProcedureAttribute.fromJson),
@@ -92,6 +94,10 @@ class Calculation3d {
   final bool excludePrinterCostsFromMarginCalculation;
   final bool excludeMaterialCostsFromMarginCalculation;
   final bool excludeWorkstepsFromMarginCalculation;
+
+  /// Also applies the margin to the project-level costs: worksteps per job,
+  /// additional items not linked to a file and general procedure additions.
+  final bool applyMarginToProjectCosts;
   final bool applyProcedureSpecificAdditions;
   final Material3dFamily procedure;
   final List<CalculationProcedureAttribute> procedureAttributes;
@@ -115,6 +121,7 @@ class Calculation3d {
     bool? excludePrinterCostsFromMarginCalculation,
     bool? excludeMaterialCostsFromMarginCalculation,
     bool? excludeWorkstepsFromMarginCalculation,
+    bool? applyMarginToProjectCosts,
     bool? applyProcedureSpecificAdditions,
     Material3dFamily? procedure,
     List<CalculationProcedureAttribute>? procedureAttributes,
@@ -141,6 +148,7 @@ class Calculation3d {
         excludeMaterialCostsFromMarginCalculation ?? this.excludeMaterialCostsFromMarginCalculation,
     excludeWorkstepsFromMarginCalculation:
         excludeWorkstepsFromMarginCalculation ?? this.excludeWorkstepsFromMarginCalculation,
+    applyMarginToProjectCosts: applyMarginToProjectCosts ?? this.applyMarginToProjectCosts,
     applyProcedureSpecificAdditions: applyProcedureSpecificAdditions ?? this.applyProcedureSpecificAdditions,
     procedure: procedure ?? this.procedure,
     procedureAttributes: procedureAttributes ?? this.procedureAttributes,
@@ -166,6 +174,7 @@ class Calculation3d {
     'excludePrinterCostsFromMarginCalculation': excludePrinterCostsFromMarginCalculation,
     'excludeMaterialCostsFromMarginCalculation': excludeMaterialCostsFromMarginCalculation,
     'excludeWorkstepsFromMarginCalculation': excludeWorkstepsFromMarginCalculation,
+    'applyMarginToProjectCosts': applyMarginToProjectCosts,
     'applyProcedureSpecificAdditions': applyProcedureSpecificAdditions,
     'procedure': procedure.name,
     'procedureAttributes': [for (final a in procedureAttributes) a.toJson()],

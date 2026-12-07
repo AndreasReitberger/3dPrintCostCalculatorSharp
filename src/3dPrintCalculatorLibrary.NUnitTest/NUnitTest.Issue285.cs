@@ -41,6 +41,29 @@ namespace AndreasReitberger.NUnitTest
             return path;
         }
 
+        [Test]
+        public async Task FailedBuildDoesNotKeepTheConnection()
+        {
+            string path = await CreateEncryptedDatabaseAsync(dispose: true);
+            try
+            {
+                // Building with a wrong key fails ...
+                await Assert.ThrowsAsync<SQLiteException>(async () => await OpenAsync(path, "wrong key"));
+
+                // ... and must not leave its connection in the pool (keyed by path only), where the
+                // next handler for this file would get it, with the wrong key. On Windows it also
+                // kept the file locked.
+                DatabaseHandler handler = await OpenAsync(path, Key);
+                List<Material3dType> types = await handler.GetMaterialTypesWithChildrenAsync();
+                Assert.That(types, Has.Count.EqualTo(1));
+                handler.Dispose();
+            }
+            finally
+            {
+                if (File.Exists(path)) File.Delete(path);
+            }
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         [Repeat(10)]

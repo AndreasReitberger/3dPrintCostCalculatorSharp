@@ -24,6 +24,9 @@ class MaterialShareException implements Exception {
 /// implementation, so the results match bit for bit in the parity tests.
 /// Known quirks of the C# code are kept on purpose and marked with
 /// `PARITY:` comments; fix them in both libraries together.
+///
+/// One intentional deviation: files with several materials are not
+/// over-priced (C# issue #268).
 abstract final class CostCalculator {
   static const _handlingFee = 'HandlingFee';
 
@@ -110,7 +113,9 @@ abstract final class CostCalculator {
         }
         // Needed material in g
         final double used = weight * fileUsage.quantity * materialUsageInfo.percentageValue;
-        materialUsages.add(
+        // Usage lines of this material only; they are priced below.
+        final currentUsages = <CalculationAttribute>[];
+        currentUsages.add(
           CalculationAttribute(
             attribute: material.name,
             value: used,
@@ -122,7 +127,7 @@ abstract final class CostCalculator {
           ),
         );
         if (c.failRate > 0) {
-          materialUsages.add(
+          currentUsages.add(
             CalculationAttribute(
               attribute: '${material.name}_FailRate',
               value: used * c.failRate / 100,
@@ -134,6 +139,7 @@ abstract final class CostCalculator {
             ),
           );
         }
+        materialUsages.addAll(currentUsages);
 
         double refreshed = 0;
         if (c.applyProcedureSpecificAdditions) {
@@ -185,10 +191,11 @@ abstract final class CostCalculator {
 
         final pricePerGram = material.unitPrice / (material.packageSize * material.unit.factor.toDouble());
 
-        // PARITY: C# prices every material usage of this file (including the
-        // usages of materials handled before) with the current material.
-        final usagesOfFile = materialUsages.where((u) => u.fileId == file.id).toList();
-        for (final usage in usagesOfFile) {
+        // Deviation from C#: only the usages of the current material are
+        // priced. C# prices all usages of the file collected so far with the
+        // current material, which over-prices files with several materials
+        // (C# issue #268).
+        for (final usage in currentUsages) {
           materialCosts.add(
             CalculationAttribute(
               linkedId: material.id,

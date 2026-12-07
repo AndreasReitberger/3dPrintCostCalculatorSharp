@@ -12,6 +12,39 @@ import 'package:test/test.dart';
 
 const _tolerance = 1e-9;
 
+/// Scenarios where a file gets more than one material. The C# library
+/// over-prices those (C# issue #268), the Dart port does not. Remove this
+/// once the C# library is fixed and the vectors are regenerated.
+bool _hasKnownCSharpMaterialBug(Calculation3d calc) {
+  final perFile = <String, int>{};
+  for (final info in calc.printInfos) {
+    final file = info.fileUsage?.file;
+    if (file == null) continue;
+    perFile[file.id] = (perFile[file.id] ?? 0) + info.materials.where((m) => m.material != null).length;
+  }
+  return perFile.values.any((n) => n > 1);
+}
+
+/// Checks the corrected material costs: every usage line priced exactly
+/// once with its own material.
+void _expectMaterialCostsFixed(Calculation3d calc, CalculationResult r) {
+  final materials = {
+    for (final info in calc.printInfos)
+      for (final m in info.materials)
+        if (m.material != null) m.material!.id: m.material!,
+  };
+  final priced = r.overallMaterialCosts
+      .where((a) => a.type == CalculationAttributeType.material && a.item != CalculationAttributeItem.powderRefresh)
+      .toList();
+  expect(priced.length, r.materialUsages.length, reason: 'one cost line per usage line');
+  for (var i = 0; i < priced.length; i++) {
+    final usage = r.materialUsages[i];
+    final material = materials[priced[i].linkedId]!;
+    expect(usage.attribute, startsWith(material.name), reason: 'line $i priced with its own material');
+    expect(priced[i].value, usage.value * material.pricePerGram, reason: 'line $i value');
+  }
+}
+
 Map<String, Object?> _load(String name) =>
     jsonDecode(File('test/parity/$name').readAsStringSync()) as Map<String, Object?>;
 
@@ -61,6 +94,16 @@ void main() {
       }
       final e = expected['result']! as Map<String, Object?>;
       final r = CostCalculator.calculate(calc);
+      if (_hasKnownCSharpMaterialBug(calc)) {
+        // Everything before the material pricing still has to match C#.
+        _expectAttributes(r.printTimes, e['printTimes'], 'printTimes');
+        _expectAttributes(r.materialUsages, e['materialUsages'], 'materialUsages');
+        _expectAttributes(r.overallPrinterCosts, e['overallPrinterCosts'], 'overallPrinterCosts');
+        _expectMaterialCostsFixed(calc, r);
+        final csharpMaterialLines = (e['overallMaterialCosts']! as List<Object?>).length;
+        expect(r.overallMaterialCosts.length, lessThan(csharpMaterialLines), reason: 'C# adds extra lines');
+        return;
+      }
       _expectAttributes(r.printTimes, e['printTimes'], 'printTimes');
       _expectAttributes(r.materialUsages, e['materialUsages'], 'materialUsages');
       _expectAttributes(r.overallMaterialCosts, e['overallMaterialCosts'], 'overallMaterialCosts');

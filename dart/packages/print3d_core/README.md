@@ -58,13 +58,20 @@ GitHub Actions (`.github/workflows/dart-print3d-core.yml`) regenerates the
 vectors from the C# library on every change and fails if the Dart results
 differ or the committed vectors are outdated.
 
+### Intentional deviation from C#
+
+Files with more than one material are priced correctly: each material usage is
+priced once with its own material. The C# library re-prices all usages of the
+file collected so far with every further material and over-prices such files
+([#268](https://github.com/AndreasReitberger/3dPrintCostCalculatorSharp/issues/268)).
+Until that is fixed in C#, the parity test compares those scenarios only up to
+the material pricing and checks the corrected material costs separately.
+
 ### Known C# quirks kept on purpose
 
 These are marked with `PARITY:` in `cost_calculator.dart`. They should be fixed
 in both libraries together:
 
-- With more than one material per file, every material re-prices all material
-  usages of the file collected so far, so multi material files are over-priced.
 - The powder refresh looks up the first usage with the material's name, which
   can belong to an earlier file.
 - Rates with `skipForMargin` and `applyPerFile` subtract the rate value itself,

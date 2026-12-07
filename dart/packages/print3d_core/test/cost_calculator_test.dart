@@ -69,6 +69,30 @@ void main() {
       expect(() => CostCalculator.calculate(broken), throwsA(isA<MaterialShareException>()));
     });
 
+    test('each material of a file is priced once (C# issue #268)', () {
+      const file = File3d(id: 'f', fileName: 'part.gcode', volume: 40, printTime: 1);
+      const pla = Material3d(id: 'pla', name: 'PLA', density: 1.25, unitPrice: 25);
+      const petg = Material3d(id: 'petg', name: 'PETG', density: 1.25, unitPrice: 30);
+      const calc = Calculation3d(
+        id: 'c',
+        failRate: 10,
+        printInfos: [
+          Print3dInfo(
+            id: 'i',
+            fileUsage: File3dUsage(id: 'u', file: file),
+            materials: [
+              Material3dUsage(id: 'a', material: pla, percentageValue: 0.6),
+              Material3dUsage(id: 'b', material: petg, percentageValue: 0.4),
+            ],
+          ),
+        ],
+      );
+      final r = CostCalculator.calculate(calc);
+      // 30 g PLA at 25 €/kg + 20 g PETG at 30 €/kg, each plus 10 % fail rate
+      expect(r.overallMaterialCosts.map((a) => a.attribute), ['PLA', 'PLA_FailRate', 'PETG', 'PETG_FailRate']);
+      expect(r.getTotalCosts(type: CalculationAttributeType.material), closeTo(1.35 * 1.1, 1e-12));
+    });
+
     test('result serialises to JSON', () {
       final json = CostCalculator.calculate(_simple()).toJson();
       expect(json['totalCosts'], closeTo(3.3125, 1e-12));

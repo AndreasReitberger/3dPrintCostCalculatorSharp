@@ -53,7 +53,8 @@ class Item3d {
   final String safetyDatasheet;
   final String technicalDatasheet;
 
-  double get pricePerPiece => packagePrice / packageSize;
+  /// FIX(#286): a package size of 0 gives no price instead of a division by zero.
+  double get pricePerPiece => packageSize > 0 ? packagePrice / packageSize : 0;
 
   Item3d copyWith({
     String? name,

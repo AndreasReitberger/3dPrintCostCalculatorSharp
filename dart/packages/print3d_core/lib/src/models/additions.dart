@@ -131,13 +131,19 @@ class ProcedureAddition {
     double costs = 0;
     for (final p in parameters) {
       final double value;
-      switch (p.type) {
-        case ProcedureCalculationType.replacementCosts:
-          value = ((p.price / p.quantityInPackage) / 100) * p.wearFactor;
-        case ProcedureCalculationType.consumableGoods:
-          value = (p.price / p.quantityInPackage) * p.amountTakenForCalculation;
-        case ProcedureCalculationType.machineCosts:
-          continue;
+      // FIX(#286): a package quantity of 0 gives no costs instead of a
+      // division by zero.
+      if (p.quantityInPackage <= 0) {
+        value = 0;
+      } else {
+        switch (p.type) {
+          case ProcedureCalculationType.replacementCosts:
+            value = ((p.price / p.quantityInPackage) / 100) * p.wearFactor;
+          case ProcedureCalculationType.consumableGoods:
+            value = (p.price / p.quantityInPackage) * p.amountTakenForCalculation;
+          case ProcedureCalculationType.machineCosts:
+            continue;
+        }
       }
       costs = legacyCompatible ? value : costs + value;
     }

@@ -205,7 +205,9 @@ abstract final class CostCalculator {
           }
         }
 
-        final pricePerGram = material.unitPrice / (material.packageSize * material.unit.factor.toDouble());
+        // FIX(#286): a package size of 0 gives no price instead of a division by zero.
+        final packageInGram = material.packageSize * material.unit.factor.toDouble();
+        final pricePerGram = packageInGram > 0 ? material.unitPrice / packageInGram : 0.0;
 
         // FIX(#268): price only the usages of the current material. C# prices
         // all usages of the file collected so far with the current material.

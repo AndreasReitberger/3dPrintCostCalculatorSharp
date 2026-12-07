@@ -1,4 +1,6 @@
-﻿using AndreasReitberger.Print3d.Core.Enums;
+﻿// The library itself still has to use the obsolete Calculation3d until it is removed (#298).
+#pragma warning disable CS0618
+using AndreasReitberger.Print3d.Core.Enums;
 using AndreasReitberger.Print3d.Core.Utilities;
 
 #if SQL

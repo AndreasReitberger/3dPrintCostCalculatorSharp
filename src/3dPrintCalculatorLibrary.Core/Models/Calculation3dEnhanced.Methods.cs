@@ -47,6 +47,26 @@ namespace AndreasReitberger.Print3d.Core
                 IFile3d? file = fileUsage?.File;
                 if (fileUsage is not null && file is not null)
                 {
+                    // The lines of this print info start here (#280). Several print infos can use
+                    // the same file, so selecting lines by `FileId` would also pick up the lines of
+                    // the print infos before.
+                    int printTimesStart = PrintTimes.Count;
+                    int costsStart = Costs.Count;
+                    int printerCostsStart = OverallPrinterCosts.Count;
+                    int materialCostsStart = OverallMaterialCosts.Count;
+                    // Sums the cost lines of this print info, in the order of `GetTotalCosts`.
+                    double GetPrintInfoCosts(CalculationAttributeType type = CalculationAttributeType.All)
+                    {
+                        double total = 0;
+                        foreach (ICalculationAttribute cost in Costs.Skip(costsStart))
+                            if (type == CalculationAttributeType.All || cost.Type == type) total += cost.Value;
+                        foreach (ICalculationAttribute cost in OverallPrinterCosts.Skip(printerCostsStart))
+                            if (type == CalculationAttributeType.All || cost.Type == type) total += cost.Value;
+                        foreach (ICalculationAttribute cost in OverallMaterialCosts.Skip(materialCostsStart))
+                            if (type == CalculationAttributeType.All || cost.Type == type) total += cost.Value;
+                        return total;
+                    }
+
                     double printTime = file.PrintTime * (fileUsage.MultiplyPrintTimeWithQuantity ? (fileUsage.Quantity * fileUsage.PrintTimeQuantityFactor) : 1);
                     PrintTimes.Add(new CalculationAttribute()
                     {
@@ -232,7 +252,7 @@ namespace AndreasReitberger.Print3d.Core
                     IPrinter3d? printer = info.Printer;
                     if (printer is not null)
                     {
-                        foreach (ICalculationAttribute? pt in PrintTimes.Where(pt => pt?.FileId == file?.Id))
+                        foreach (ICalculationAttribute? pt in PrintTimes.Skip(printTimesStart))
                         {
                             if (pt is null) continue;
                             // Calculate the machine costs based on the hourly machine rate
@@ -414,7 +434,7 @@ namespace AndreasReitberger.Print3d.Core
                         }
                         foreach (KeyValuePair<int, double> pairs in additions)
                         {
-                            double costsSoFar = GetTotalCosts(file.Id);
+                            double costsSoFar = GetPrintInfoCosts();
                             Costs.Add(new CalculationAttribute()
                             {
                                 Attribute = string.Format("CustomAdditionPreMargin_Order{0}", pairs.Key),
@@ -430,21 +450,21 @@ namespace AndreasReitberger.Print3d.Core
                     //Margin
                     if (margin != null && !margin.SkipForCalculation)
                     {
-                        double costsSoFar = GetTotalCosts(file.Id);
+                        double costsSoFar = GetPrintInfoCosts();
                         if (ApplyEnhancedMarginSettings)
                         {
                             double excludedCosts = 0;
                             if (ExcludePrinterCostsFromMarginCalculation)
                             {
-                                excludedCosts += GetTotalCosts(file.Id, CalculationAttributeType.Machine);
+                                excludedCosts += GetPrintInfoCosts(CalculationAttributeType.Machine);
                             }
                             if (ExcludeMaterialCostsFromMarginCalculation)
                             {
-                                excludedCosts += GetTotalCosts(file.Id, CalculationAttributeType.Material);
+                                excludedCosts += GetPrintInfoCosts(CalculationAttributeType.Material);
                             }
                             if (ExcludeWorkstepsFromMarginCalculation)
                             {
-                                excludedCosts += GetTotalCosts(file.Id, CalculationAttributeType.Workstep);
+                                excludedCosts += GetPrintInfoCosts(CalculationAttributeType.Workstep);
                             }
                             // Subtract costs 
                             if (excludedCosts > 0)
@@ -459,7 +479,8 @@ namespace AndreasReitberger.Print3d.Core
                         if (handlingsFee is not null && handlingsFee.SkipForMargin && handlingsFee.ApplyPerFile)
                         {
                             costsSoFar -= Costs?
-                                .Where(cost => cost.FileId == file.Id && cost.Attribute == "HandlingFee" && cost.Type == CalculationAttributeType.FixCost)
+                                .Skip(costsStart)
+                                .Where(cost => cost.Attribute == "HandlingFee" && cost.Type == CalculationAttributeType.FixCost)
                                 .Sum(cost => cost.Value) ?? 0;
                         }
 
@@ -497,7 +518,7 @@ namespace AndreasReitberger.Print3d.Core
                         }
                         foreach (KeyValuePair<int, double> pairs in additions)
                         {
-                            double costsSoFar = GetTotalCosts(file.Id);
+                            double costsSoFar = GetPrintInfoCosts();
                             if (costsSoFar > 0)
                             {
                                 Costs.Add(new CalculationAttribute()
@@ -517,7 +538,7 @@ namespace AndreasReitberger.Print3d.Core
                     //CalculationAttribute? Tax = Rates?.FirstOrDefault(costs => costs.Type == CalculationAttributeType.Tax);
                     if (tax != null && !tax.SkipForCalculation)
                     {
-                        double costsSoFar = GetTotalCosts(file.Id);
+                        double costsSoFar = GetPrintInfoCosts();
                         double taxValue = costsSoFar * tax.Value / (tax.IsPercentageValue ? 100.0 : 1.0);
                         if (taxValue > 0)
                         {

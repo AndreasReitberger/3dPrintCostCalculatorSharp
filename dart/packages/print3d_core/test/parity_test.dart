@@ -23,7 +23,6 @@ const _tolerance = 1e-9;
 /// and separate lines let the fix branches merge without conflicts.
 const _csharpQuirks = <CSharpQuirk>{
   // #268
-  CSharpQuirk.multiMaterialPricing,
   // #269
   CSharpQuirk.powderRefreshFirstUsage,
   // #270

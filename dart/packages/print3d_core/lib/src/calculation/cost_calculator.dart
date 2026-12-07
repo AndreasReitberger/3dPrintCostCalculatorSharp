@@ -22,15 +22,21 @@ class MaterialShareException implements Exception {
 ///
 /// The order of all operations and additions is kept identical to the C#
 /// implementation, so the results match bit for bit in the parity tests.
-/// Known quirks of the C# code are kept on purpose and marked with
-/// `PARITY:` comments; fix them in both libraries together.
 ///
-/// One intentional deviation: files with several materials are not
-/// over-priced (C# issue #268).
+/// Four errors of the C# library (version 2.0.0) are corrected here and
+/// marked with `FIX(#n)`, where `#n` is the issue in the C# repository:
+///
+/// - #268: files with several materials are over-priced.
+/// - #269: the powder refresh uses the printed amount of the first file.
+/// - #270: the margin base subtracts the rate value instead of the cost.
+/// - #271: procedure additions only keep their last parameter.
+///
+/// With `legacyCompatible: true` the C# behaviour is reproduced exactly, for
+/// example to compare with totals stored by the MAUI app.
 abstract final class CostCalculator {
   static const _handlingFee = 'HandlingFee';
 
-  static CalculationResult calculate(Calculation3d c) {
+  static CalculationResult calculate(Calculation3d c, {bool legacyCompatible = false}) {
     final printTimes = <CalculationAttribute>[];
     final materialUsages = <CalculationAttribute>[];
     final materialCosts = <CalculationAttribute>[];
@@ -156,9 +162,11 @@ abstract final class CostCalculator {
                 (r) => r.attribute == ProcedureAttribute.materialRefreshingRatio,
               );
               if (refreshRatio != null) {
-                // PARITY: C# looks up the first usage with this material name,
-                // which may belong to an earlier file.
-                final printObject = materialUsages.firstWhereOrNull((u) => u.attribute == material.name);
+                // FIX(#269): use the amount of this material in this file. C#
+                // takes the first usage with this name, possibly of another file.
+                final printObject = legacyCompatible
+                    ? materialUsages.firstWhereOrNull((u) => u.attribute == material.name)
+                    : currentUsages.first;
                 if (printObject != null) {
                   final kg = Unit3d.kilogram.factor.toDouble();
                   final refreshedMaterial =
@@ -181,7 +189,7 @@ abstract final class CostCalculator {
                 attribute: add.name,
                 type: CalculationAttributeType.procedureSpecificAddition,
                 target: CalculationAttributeTarget.file,
-                value: add.calculateCosts(),
+                value: add.calculateCosts(legacyCompatible: legacyCompatible),
                 fileId: file.id,
                 fileName: file.fileName,
               ),
@@ -191,11 +199,12 @@ abstract final class CostCalculator {
 
         final pricePerGram = material.unitPrice / (material.packageSize * material.unit.factor.toDouble());
 
-        // Deviation from C#: only the usages of the current material are
-        // priced. C# prices all usages of the file collected so far with the
-        // current material, which over-prices files with several materials
-        // (C# issue #268).
-        for (final usage in currentUsages) {
+        // FIX(#268): price only the usages of the current material. C# prices
+        // all usages of the file collected so far with the current material.
+        final usagesToPrice = legacyCompatible
+            ? materialUsages.where((u) => u.fileId == file.id).toList()
+            : currentUsages;
+        for (final usage in usagesToPrice) {
           materialCosts.add(
             CalculationAttribute(
               linkedId: material.id,
@@ -297,7 +306,7 @@ abstract final class CostCalculator {
                 attribute: add.name,
                 type: CalculationAttributeType.procedureSpecificAddition,
                 target: CalculationAttributeTarget.file,
-                value: add.calculateCosts(),
+                value: add.calculateCosts(legacyCompatible: legacyCompatible),
                 fileId: file.id,
                 fileName: file.fileName,
               ),
@@ -387,9 +396,18 @@ abstract final class CostCalculator {
           }
           if (excluded > 0) costsSoFar -= excluded;
         }
-        // PARITY: C# subtracts the rate value itself, not the computed cost.
-        for (final r in c.rates.where((r) => r.skipForMargin && r.applyPerFile)) {
-          costsSoFar -= r.value;
+        if (legacyCompatible) {
+          for (final r in c.rates.where((r) => r.skipForMargin && r.applyPerFile)) {
+            costsSoFar -= r.value;
+          }
+        } else if (handlingFee != null && handlingFee.skipForMargin && handlingFee.applyPerFile) {
+          // FIX(#270): exclude the handling fee cost of this file. C# subtracts
+          // the value of every flagged rate, not the cost it produced.
+          for (final a in costs) {
+            if (a.fileId == file.id && a.attribute == _handlingFee && a.type == CalculationAttributeType.fixCost) {
+              costsSoFar -= a.value;
+            }
+          }
         }
         final marginValue = costsSoFar * margin.value / (margin.isPercentageValue ? 100.0 : 1.0);
         if (marginValue > 0) {
@@ -506,7 +524,7 @@ abstract final class CostCalculator {
             attribute: add.name,
             type: CalculationAttributeType.procedureSpecificAddition,
             target: CalculationAttributeTarget.project,
-            value: add.calculateCosts(),
+            value: add.calculateCosts(legacyCompatible: legacyCompatible),
           ),
         );
       }

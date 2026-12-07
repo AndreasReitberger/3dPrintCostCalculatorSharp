@@ -122,19 +122,24 @@ class ProcedureAddition {
   final ProcedureAdditionTarget target;
   final List<ProcedureCalculationParameter> parameters;
 
-  /// Mirrors `ProcedureAddition.CalculateCosts()`. Note: like the C# code,
-  /// each parameter overwrites the result, so only the last matching one counts.
-  double calculateCosts() {
+  /// Costs of this addition: the sum of all parameters.
+  ///
+  /// FIX(#271): C# `ProcedureAddition.CalculateCosts()` overwrites the result
+  /// with each parameter, so only the last one counts. Pass
+  /// [legacyCompatible] to get that behaviour.
+  double calculateCosts({bool legacyCompatible = false}) {
     double costs = 0;
     for (final p in parameters) {
+      final double value;
       switch (p.type) {
         case ProcedureCalculationType.replacementCosts:
-          costs = ((p.price / p.quantityInPackage) / 100) * p.wearFactor;
+          value = ((p.price / p.quantityInPackage) / 100) * p.wearFactor;
         case ProcedureCalculationType.consumableGoods:
-          costs = (p.price / p.quantityInPackage) * p.amountTakenForCalculation;
+          value = (p.price / p.quantityInPackage) * p.amountTakenForCalculation;
         case ProcedureCalculationType.machineCosts:
-          break;
+          continue;
       }
+      costs = legacyCompatible ? value : costs + value;
     }
     return costs;
   }

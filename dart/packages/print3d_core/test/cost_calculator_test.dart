@@ -93,6 +93,121 @@ void main() {
       expect(r.getTotalCosts(type: CalculationAttributeType.material), closeTo(1.35 * 1.1, 1e-12));
     });
 
+    test('powder refresh uses the amount printed in the same file (C# issue #269)', () {
+      const powder = Material3d(
+        id: 'pa12',
+        name: 'PA12',
+        density: 0.95,
+        unitPrice: 80,
+        materialFamily: Material3dFamily.powder,
+        factorLToKg: 0.45,
+        procedureAttributes: [
+          Material3dProcedureAttribute(id: 'r', attribute: ProcedureAttribute.materialRefreshingRatio, value: 30),
+        ],
+      );
+      Print3dInfo info(String id, double volume) => Print3dInfo(
+        id: id,
+        fileUsage: File3dUsage(
+          id: 'u$id',
+          file: File3d(id: 'f$id', fileName: '$id.stl', volume: volume),
+        ),
+        materials: const [Material3dUsage(id: 'm', material: powder)],
+      );
+      final calc = Calculation3d(
+        id: 'c',
+        applyProcedureSpecificAdditions: true,
+        procedure: Material3dFamily.powder,
+        printInfos: [info('a', 60), info('b', 10)],
+        procedureAttributes: const [
+          CalculationProcedureAttribute(
+            family: Material3dFamily.powder,
+            attribute: ProcedureAttribute.materialRefreshingRatio,
+            level: CalculationLevel.material,
+            parameters: [CalculationProcedureParameter(type: ProcedureParameter.minPowderNeeded, value: 5.5)],
+          ),
+        ],
+      );
+      double refreshCostOfB(CalculationResult r) => r.overallMaterialCosts
+          .singleWhere((a) => a.fileId == 'fb' && a.item == CalculationAttributeItem.powderRefresh)
+          .value;
+      double expected(double printedGram) => (5.5 - printedGram * 0.45 / 1000) * 30 / 100 / 0.45 * 1000 * 0.08;
+
+      // File b prints 10 cm³ × 0.95 = 9.5 g; legacy C# uses file a's 57 g.
+      expect(refreshCostOfB(CostCalculator.calculate(calc)), closeTo(expected(9.5), 1e-9));
+      expect(refreshCostOfB(CostCalculator.calculate(calc, legacyCompatible: true)), closeTo(expected(57), 1e-9));
+    });
+
+    test('a per-file fee excluded from the margin is excluded with its full cost (C# issue #270)', () {
+      final base = _simple(
+        rates: const [
+          CalculationAttribute(
+            attribute: 'HandlingFee',
+            type: CalculationAttributeType.handlingFee,
+            value: 2,
+            applyPerFile: true,
+            skipForMargin: true,
+          ),
+          CalculationAttribute(type: CalculationAttributeType.margin, value: 10, isPercentageValue: true),
+        ],
+      );
+      final info = base.printInfos.single;
+      final calc = base.copyWith(printInfos: [info.copyWith(fileUsage: () => info.fileUsage!.copyWith(quantity: 5))]);
+      // Material 5 × 0.3125 € + machine 10 h × 1.5 € = 16.5625 €; fee 5 × 2 € = 10 €.
+      final fixed = CostCalculator.calculate(calc);
+      expect(fixed.getTotalCosts(type: CalculationAttributeType.margin), closeTo(1.65625, 1e-12));
+      final legacy = CostCalculator.calculate(calc, legacyCompatible: true);
+      expect(legacy.getTotalCosts(type: CalculationAttributeType.margin), closeTo(2.45625, 1e-12));
+    });
+
+    test('a procedure addition sums all its parameters (C# issue #271)', () {
+      const addition = ProcedureAddition(
+        id: 'p',
+        parameters: [
+          ProcedureCalculationParameter(
+            type: ProcedureCalculationType.consumableGoods,
+            price: 10,
+            quantityInPackage: 2,
+          ),
+          ProcedureCalculationParameter(
+            type: ProcedureCalculationType.consumableGoods,
+            price: 4,
+            quantityInPackage: 4,
+            amountTakenForCalculation: 2,
+          ),
+          ProcedureCalculationParameter(type: ProcedureCalculationType.machineCosts, price: 1000),
+        ],
+      );
+      expect(addition.calculateCosts(), 7);
+      expect(addition.calculateCosts(legacyCompatible: true), 2);
+    });
+
+    test('legacy mode over-prices files with several materials like C# (issue #268)', () {
+      const pla = Material3d(id: 'pla', name: 'PLA', density: 1.25, unitPrice: 25);
+      const petg = Material3d(id: 'petg', name: 'PETG', density: 1.25, unitPrice: 30);
+      const calc = Calculation3d(
+        id: 'c',
+        printInfos: [
+          Print3dInfo(
+            id: 'i',
+            fileUsage: File3dUsage(
+              id: 'u',
+              file: File3d(id: 'f', fileName: 'part.gcode', volume: 40),
+            ),
+            materials: [
+              Material3dUsage(id: 'a', material: pla, percentageValue: 0.6),
+              Material3dUsage(id: 'b', material: petg, percentageValue: 0.4),
+            ],
+          ),
+        ],
+      );
+      final legacy = CostCalculator.calculate(calc, legacyCompatible: true);
+      expect(legacy.getTotalCosts(type: CalculationAttributeType.material), closeTo(2.25, 1e-12));
+      expect(
+        CostCalculator.calculate(calc).getTotalCosts(type: CalculationAttributeType.material),
+        closeTo(1.35, 1e-12),
+      );
+    });
+
     test('result serialises to JSON', () {
       final json = CostCalculator.calculate(_simple()).toJson();
       expect(json['totalCosts'], closeTo(3.3125, 1e-12));

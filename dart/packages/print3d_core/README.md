@@ -58,26 +58,23 @@ GitHub Actions (`.github/workflows/dart-print3d-core.yml`) regenerates the
 vectors from the C# library on every change and fails if the Dart results
 differ or the committed vectors are outdated.
 
-### Intentional deviation from C#
+### Corrected C# errors and legacy mode
 
-Files with more than one material are priced correctly: each material usage is
-priced once with its own material. The C# library re-prices all usages of the
-file collected so far with every further material and over-prices such files
-([#268](https://github.com/AndreasReitberger/3dPrintCostCalculatorSharp/issues/268)).
-Until that is fixed in C#, the parity test compares those scenarios only up to
-the material pricing and checks the corrected material costs separately.
+`CostCalculator.calculate()` corrects four errors of the C# library (2.0.0).
+Each is marked with `FIX(#n)` in the code and tracked as an issue for the C#
+library:
 
-### Known C# quirks kept on purpose
+| Issue | Error in C# | Dart |
+| --- | --- | --- |
+| [#268](https://github.com/AndreasReitberger/3dPrintCostCalculatorSharp/issues/268) | Files with several materials are over-priced: each further material re-prices all usages of the file. | Each usage is priced once with its own material. |
+| [#269](https://github.com/AndreasReitberger/3dPrintCostCalculatorSharp/issues/269) | The powder refresh uses the printed amount of the first file with that material. | Uses the amount printed in the same file. |
+| [#270](https://github.com/AndreasReitberger/3dPrintCostCalculatorSharp/issues/270) | Rates with `skipForMargin` and `applyPerFile` subtract the rate value, not the cost, from the margin base. | Subtracts the handling fee cost of the file. |
+| [#271](https://github.com/AndreasReitberger/3dPrintCostCalculatorSharp/issues/271) | `ProcedureAddition.CalculateCosts()` only keeps the last parameter. | Sums all parameters. |
 
-These are marked with `PARITY:` in `cost_calculator.dart`. They should be fixed
-in both libraries together:
-
-- The powder refresh looks up the first usage with the material's name, which
-  can belong to an earlier file.
-- Rates with `skipForMargin` and `applyPerFile` subtract the rate value itself,
-  not the computed cost, from the margin base.
-- `ProcedureAddition.calculateCosts()` only keeps the result of the last
-  parameter.
+`CostCalculator.calculate(calc, legacyCompatible: true)` reproduces the C#
+results exactly. The parity test uses it, and the Flutter app can use it to
+compare with totals stored by the MAUI app. Once the C# library is fixed and
+the vectors are regenerated, the parity test can switch to the default mode.
 
 ## Not yet ported
 

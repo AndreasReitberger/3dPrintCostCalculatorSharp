@@ -2754,7 +2754,7 @@
             "type": 9,
             "item": 0,
             "target": 4,
-            "value": 0.5,
+            "value": 5.5,
             "fileId": "00000000-0000-0000-0000-000000000000",
             "fileName": "",
             "linkedId": "00000000-0000-0000-0000-000000000000"
@@ -2764,13 +2764,13 @@
             "type": 6,
             "item": 0,
             "target": 4,
-            "value": 0.095,
+            "value": 1.045,
             "fileId": "00000000-0000-0000-0000-000000000000",
             "fileName": "",
             "linkedId": "00000000-0000-0000-0000-000000000000"
           }
         ],
-        "totalCosts": 3.3634564600000005,
+        "totalCosts": 9.31345646,
         "totalPrintTime": 6.5,
         "totalMaterialUsed": 31,
         "totalVolume": 12.5,

@@ -242,8 +242,9 @@ namespace AndreasReitberger.Print3d.SQLite
         #region Delegates
         public async Task UpdateAllDelegatesAsync()
         {
-            //var actions = Delegates.Select(task => new Task(task));
-            List<Task> tasks = [.. Delegates.Select(task => new Task(task))];
+            // `new Task(action)` creates a task that is never started, so awaiting it never
+            // completed (#278). `Task.Run` starts each delegate.
+            List<Task> tasks = [.. Delegates.Select(Task.Run)];
             await Task.WhenAll(tasks);
         }
         #endregion

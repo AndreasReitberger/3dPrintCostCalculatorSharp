@@ -69,7 +69,8 @@ namespace AndreasReitberger.Print3d.Core
 #if SQL
         [Ignore]
 #endif
-        public double PricePerPiece => PackagePrice / PackageSize;
+        // A package size of 0 (not set) gives no price instead of a division by zero (#286).
+        public double PricePerPiece => PackageSize > 0 ? PackagePrice / PackageSize : 0;
         #endregion
 
         #region Constructor

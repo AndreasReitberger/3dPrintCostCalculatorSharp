@@ -505,6 +505,40 @@ List<Map<String, Object?>> handWritten() {
       'rates': [margin(10), tax(19)],
     }),
   );
+  // Own id range, so the ids of the scenarios after it do not shift (#286).
+  final countBefore286 = _counter;
+  _counter = 286000;
+  s.add(
+    calc('package_size_and_quantity_zero', {
+      'applyProcedureSpecificAdditions': true,
+      'procedure': 'filament',
+      'printInfos': [
+        info(
+          file: file(),
+          printer: printer(),
+          materials: [
+            usage(material(name: 'Unknown package', packageSize: 0), 0.5),
+            usage(pla, 0.5),
+          ],
+        ),
+      ],
+      'additionalItems': [item('Free sample', 3, 0, 2)],
+      'procedureAdditions': [
+        {
+          'id': id(),
+          'name': 'Package quantity not set',
+          'targetFamily': 'filament',
+          'target': 'general',
+          'parameters': [
+            {'type': 'consumableGoods', 'price': 4, 'quantityInPackage': 0, 'amountTakenForCalculation': 1},
+            {'type': 'replacementCosts', 'price': 20, 'quantityInPackage': 2, 'wearFactor': 1},
+          ],
+        },
+      ],
+      'rates': [margin(10), tax(19)],
+    }),
+  );
+  _counter = countBefore286;
   s.add(
     calc('procedure_attributes_printer_level', {
       'applyProcedureSpecificAdditions': true,
@@ -688,6 +722,28 @@ List<Map<String, Object?>> handWritten() {
       'printInfos': [info(file: file(), printer: printer(), materials: [])],
     }),
   );
+  // Own id range, so the ids of the scenarios after it do not shift (#283).
+  final countBefore283 = _counter;
+  _counter = 283000;
+  s.add(
+    calc('shares_with_rounding_error', {
+      'printInfos': [
+        info(
+          file: file(volume: 30),
+          printer: printer(),
+          // 0.34 + 0.56 + 0.1 = 1.0000000000000002
+          materials: [
+            usage(pla, 0.34),
+            usage(petg, 0.56),
+            usage(material(name: 'ASA Grey', density: 1.07, unitPrice: 27.5), 0.1),
+          ],
+          quantity: 2,
+        ),
+      ],
+      'rates': [margin(10)],
+    }),
+  );
+  _counter = countBefore283;
   s.add(
     calc('info_without_file', {
       'printInfos': [

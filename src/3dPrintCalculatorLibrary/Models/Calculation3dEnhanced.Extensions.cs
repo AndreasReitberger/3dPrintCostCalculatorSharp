@@ -144,8 +144,10 @@ namespace AndreasReitberger.Print3d.Models
                                             if (refreshRatio is not null)
                                             {
                                                 // this value is in liter
-                                                CalculationAttribute? materialPrintObject = MaterialUsage.FirstOrDefault(usage =>
-                                                    usage.Attribute == material.Name);
+                                                // Use the usage just added for this material and file (#269), not the
+                                                // first usage with this name, which may belong to another file.
+                                                CalculationAttribute? materialPrintObject = MaterialUsage.LastOrDefault(usage =>
+                                                    usage.Attribute == material.Name && usage.FileId == file.Id && usage.Item == CalculationAttributeItem.Default);
                                                 if (materialPrintObject is not null)
                                                 {
                                                     double refreshedMaterial = (powderInBuildArea -

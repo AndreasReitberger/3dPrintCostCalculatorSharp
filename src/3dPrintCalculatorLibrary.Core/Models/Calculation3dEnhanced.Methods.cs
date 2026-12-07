@@ -102,6 +102,8 @@ namespace AndreasReitberger.Print3d.Core
                             {
                                 _weight = file.Weight.Weight * Convert.ToDouble(UnitFactor.GetUnitFactor(file.Weight.Unit));
                             }
+                            // Index of the first usage added for this material (#268)
+                            int firstUsageOfMaterial = MaterialUsages.Count;
                             // Needed material in g
                             double _material = _weight * fileUsage.Quantity * materialUsageInfo.PercentageValue;
                             MaterialUsages.Add(new CalculationAttribute()
@@ -190,8 +192,9 @@ namespace AndreasReitberger.Print3d.Core
                             double pricePerGramm = Convert.ToDouble(material.UnitPrice) /
                                 Convert.ToDouble(Convert.ToDouble(material.PackageSize) * Convert.ToDouble(UnitFactor.GetUnitFactor(material.Unit)));
 
-                            // Calculate the cost for each material usage of the current file
-                            foreach (ICalculationAttribute materialUsage in MaterialUsages.Where(mu => mu.FileId == file.Id))
+                            // Calculate the cost of the usages just added for this material (#268).
+                            // Before, all usages of the file were priced again with each material.
+                            foreach (ICalculationAttribute materialUsage in MaterialUsages.Skip(firstUsageOfMaterial))
                             {
                                 double totalCosts = Convert.ToDouble(materialUsage.Value * pricePerGramm);
                                 OverallMaterialCosts.Add(new CalculationAttribute()

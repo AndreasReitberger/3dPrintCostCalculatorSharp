@@ -226,14 +226,16 @@ namespace AndreasReitberger.Print3d.SQLite
         #region Public
 
         #region Init
-        public void InitTables() => DefaultTables?.ForEach(async type => await DatabaseAsync.CreateTableAsync(type));
-        public async Task InitTablesAsync() => DefaultTables?.ForEach(async type => await DatabaseAsync.CreateTableAsync(type));
+        // The synchronous variants block until the tables exist. Before, they started
+        // fire-and-forget `async void` lambdas and returned before the tables were created.
+        public void InitTables() => InitTablesAsync().GetAwaiter().GetResult();
+        public Task InitTablesAsync() => DatabaseAsync.CreateTablesAsync(CreateFlags.None, [.. DefaultTables]);
 
         public Task<CreateTableResult> CreateTableAsnyc(Type table) => DatabaseAsync.CreateTableAsync(table);
-        public void CreateTable(Type table) => DatabaseAsync.CreateTableAsync(table);
+        public void CreateTable(Type table) => DatabaseAsync.CreateTableAsync(table).GetAwaiter().GetResult();
 
         public Task<CreateTablesResult> CreateTablesAsync(List<Type> tables) => DatabaseAsync.CreateTablesAsync(CreateFlags.None, tables?.ToArray());
-        public void CreateTables(List<Type> tables) => tables.ForEach(async type => await DatabaseAsync.CreateTableAsync(type, CreateFlags.None));
+        public void CreateTables(List<Type> tables) => CreateTablesAsync(tables).GetAwaiter().GetResult();
 
         #endregion
 

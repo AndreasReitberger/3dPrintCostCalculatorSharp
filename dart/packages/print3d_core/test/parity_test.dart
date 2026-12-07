@@ -28,9 +28,6 @@ const _csharpQuirks = <CSharpQuirk>{
   CSharpQuirk.powderRefreshFirstUsage,
   // #270
   // #271
-  CSharpQuirk.procedureAdditionLastParameter,
-  CSharpQuirk.marginSkipRateValue,
-  // #271
   // end
 };
 

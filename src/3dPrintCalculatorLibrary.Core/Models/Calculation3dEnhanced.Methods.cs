@@ -209,8 +209,9 @@ namespace AndreasReitberger.Print3d.Core
                                 }
                             }
 
-                            double pricePerGramm = Convert.ToDouble(material.UnitPrice) /
-                                Convert.ToDouble(Convert.ToDouble(material.PackageSize) * Convert.ToDouble(UnitFactor.GetUnitFactor(material.Unit)));
+                            // A package size of 0 (not set) gives no price instead of a division by zero (#286).
+                            double packageInGramm = Convert.ToDouble(Convert.ToDouble(material.PackageSize) * Convert.ToDouble(UnitFactor.GetUnitFactor(material.Unit)));
+                            double pricePerGramm = packageInGramm > 0 ? Convert.ToDouble(material.UnitPrice) / packageInGramm : 0;
 
                             // Calculate the cost of the usages just added for this material (#268).
                             // Before, all usages of the file were priced again with each material.

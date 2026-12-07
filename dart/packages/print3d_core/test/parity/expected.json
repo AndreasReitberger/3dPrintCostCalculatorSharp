@@ -2756,6 +2756,144 @@
       }
     },
     {
+      "name": "package_size_and_quantity_zero",
+      "result": {
+        "printTimes": [
+          {
+            "attribute": "part.gcode",
+            "type": 1,
+            "item": 0,
+            "target": 3,
+            "value": 3.25,
+            "fileId": "00000000-0000-4000-8000-000000286001",
+            "fileName": "part.gcode",
+            "linkedId": "00000000-0000-0000-0000-000000000000"
+          }
+        ],
+        "materialUsages": [
+          {
+            "attribute": "Unknown package",
+            "type": 2,
+            "item": 0,
+            "target": 3,
+            "value": 7.75,
+            "fileId": "00000000-0000-4000-8000-000000286001",
+            "fileName": "part.gcode",
+            "linkedId": "00000000-0000-0000-0000-000000000000"
+          },
+          {
+            "attribute": "PLA Black",
+            "type": 2,
+            "item": 0,
+            "target": 3,
+            "value": 7.75,
+            "fileId": "00000000-0000-4000-8000-000000286001",
+            "fileName": "part.gcode",
+            "linkedId": "00000000-0000-0000-0000-000000000000"
+          }
+        ],
+        "overallMaterialCosts": [
+          {
+            "attribute": "Unknown package",
+            "type": 2,
+            "item": 0,
+            "target": 3,
+            "value": 0,
+            "fileId": "00000000-0000-4000-8000-000000286001",
+            "fileName": "part.gcode",
+            "linkedId": "00000000-0000-4000-8000-000000286005"
+          },
+          {
+            "attribute": "PLA Black",
+            "type": 2,
+            "item": 0,
+            "target": 3,
+            "value": 0.1936725,
+            "fileId": "00000000-0000-4000-8000-000000286001",
+            "fileName": "part.gcode",
+            "linkedId": "00000000-0000-4000-8000-000000000001"
+          }
+        ],
+        "overallPrinterCosts": [
+          {
+            "attribute": "Prusa, MK4",
+            "type": 1,
+            "item": 0,
+            "target": 3,
+            "value": 0.48262499999999997,
+            "fileId": "00000000-0000-4000-8000-000000286001",
+            "fileName": "part.gcode",
+            "linkedId": "00000000-0000-4000-8000-000000286002"
+          }
+        ],
+        "costs": [
+          {
+            "attribute": "Margin",
+            "type": 5,
+            "item": 0,
+            "target": 3,
+            "value": 0.06762975,
+            "fileId": "00000000-0000-4000-8000-000000286001",
+            "fileName": "part.gcode",
+            "linkedId": "00000000-0000-0000-0000-000000000000"
+          },
+          {
+            "attribute": "Tax",
+            "type": 6,
+            "item": 0,
+            "target": 3,
+            "value": 0.1413461775,
+            "fileId": "00000000-0000-4000-8000-000000286001",
+            "fileName": "part.gcode",
+            "linkedId": "00000000-0000-0000-0000-000000000000"
+          },
+          {
+            "attribute": "Free sample",
+            "type": 10,
+            "item": 0,
+            "target": 4,
+            "value": 0,
+            "fileId": "00000000-0000-0000-0000-000000000000",
+            "fileName": "",
+            "linkedId": "00000000-0000-4000-8000-000000286010"
+          },
+          {
+            "attribute": "Package quantity not set",
+            "type": 9,
+            "item": 0,
+            "target": 4,
+            "value": 0.1,
+            "fileId": "00000000-0000-0000-0000-000000000000",
+            "fileName": "",
+            "linkedId": "00000000-0000-0000-0000-000000000000"
+          },
+          {
+            "attribute": "Tax",
+            "type": 6,
+            "item": 0,
+            "target": 4,
+            "value": 0.019000000000000003,
+            "fileId": "00000000-0000-0000-0000-000000000000",
+            "fileName": "",
+            "linkedId": "00000000-0000-0000-0000-000000000000"
+          }
+        ],
+        "totalCosts": 1.0042734275,
+        "totalPrintTime": 3.25,
+        "totalMaterialUsed": 15.5,
+        "totalVolume": 12.5,
+        "totalQuantity": 1,
+        "machineHourRates": {
+          "00000000-0000-4000-8000-000000286002": {
+            "machineHourRate": 0.1485,
+            "totalCosts": 1188,
+            "printerName": "Prusa, MK4",
+            "printerVolume": 11550000
+          }
+        }
+      }
+    },
+    {
       "name": "procedure_attributes_printer_level",
       "result": {
         "printTimes": [

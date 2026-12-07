@@ -16,6 +16,11 @@ enum CSharpQuirk {
   /// possibly of another file.
   powderRefreshFirstUsage,
 
+  /// #280: print infos with the same file select their lines by file id, so a
+  /// later print info also prices and adds a margin on the lines of the
+  /// print infos before it.
+  sameFileInSeveralPrintInfos,
+
   /// #270: the margin base subtracts the value of every rate flagged
   /// `skipForMargin` and `applyPerFile`, not the cost it produced.
   marginSkipRateValue,

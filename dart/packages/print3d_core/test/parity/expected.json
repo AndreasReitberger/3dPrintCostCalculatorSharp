@@ -1297,26 +1297,6 @@
             "type": 1,
             "item": 0,
             "target": 3,
-            "value": 0.48262499999999997,
-            "fileId": "00000000-0000-4000-8000-000000000100",
-            "fileName": "shared.gcode",
-            "linkedId": "00000000-0000-4000-8000-000000000113"
-          },
-          {
-            "attribute": "Prusa, MK4",
-            "type": 3,
-            "item": 0,
-            "target": 3,
-            "value": 0.12480000000000001,
-            "fileId": "00000000-0000-4000-8000-000000000100",
-            "fileName": "shared.gcode",
-            "linkedId": "00000000-0000-4000-8000-000000000113"
-          },
-          {
-            "attribute": "Prusa, MK4",
-            "type": 1,
-            "item": 0,
-            "target": 3,
             "value": 1.447875,
             "fileId": "00000000-0000-4000-8000-000000000100",
             "fileName": "shared.gcode",
@@ -1379,7 +1359,7 @@
             "type": 5,
             "item": 0,
             "target": 3,
-            "value": 0.848841897204,
+            "value": 0.46187593200000004,
             "fileId": "00000000-0000-4000-8000-000000000100",
             "fileName": "shared.gcode",
             "linkedId": "00000000-0000-0000-0000-000000000000"
@@ -1389,13 +1369,13 @@
             "type": 6,
             "item": 0,
             "target": 3,
-            "value": 1.05727974085076,
+            "value": 0.57529213308,
             "fileId": "00000000-0000-4000-8000-000000000100",
             "fileName": "shared.gcode",
             "linkedId": "00000000-0000-0000-0000-000000000000"
           }
         ],
-        "totalCosts": 11.160922424334759,
+        "totalCosts": 9.684543851359999,
         "totalPrintTime": 23,
         "totalMaterialUsed": 94.47999999999999,
         "totalVolume": 38,

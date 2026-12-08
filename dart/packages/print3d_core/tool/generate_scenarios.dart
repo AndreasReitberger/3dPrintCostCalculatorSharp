@@ -899,7 +899,7 @@ List<Map<String, Object?>> handWritten() {
     family: 'powder',
     factorLToKg: 0.45,
     procedureAttributes: [
-      {'family': 'powder', 'attribute': 'materialRefreshingRatio', 'value': 30},
+      {'id': id(), 'family': 'powder', 'attribute': 'materialRefreshingRatio', 'value': 30},
     ],
   );
   s.add(

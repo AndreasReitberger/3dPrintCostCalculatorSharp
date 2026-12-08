@@ -8,6 +8,7 @@ export 'src/calculation/calculation.dart';
 export 'src/calculation/calculation_result.dart';
 export 'src/calculation/cost_calculator.dart';
 export 'src/calculation/csharp_quirk.dart';
+export 'src/calculation/profile.dart';
 export 'src/enums.dart';
 export 'src/json.dart' show emptyId, newId, roundHalfEven;
 export 'src/models/additions.dart';

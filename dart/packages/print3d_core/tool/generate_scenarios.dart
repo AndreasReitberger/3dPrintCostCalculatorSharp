@@ -7,6 +7,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:print3d_core/print3d_core.dart';
+
 var _counter = 0;
 String id() => '00000000-0000-4000-8000-${(++_counter).toString().padLeft(12, '0')}';
 
@@ -802,6 +804,128 @@ List<Map<String, Object?>> handWritten() {
     }),
   );
   _counter = countBefore302;
+  // Own id range (#306): calculations with a profile applied by applyProfile.
+  final countBefore306 = _counter;
+  _counter = 306000;
+  Map<String, Object?> withProfile(String name, Calculation3dProfile profile, Map<String, Object?> fields) {
+    final base = Calculation3d.fromJson({'id': id(), 'name': name, ...fields});
+    return {'name': name, 'calculation': applyProfile(base, profile).toJson()};
+  }
+
+  final fdmProfile = Calculation3dProfile(
+    id: id(),
+    failRate: 5,
+    applyTaxRate: true,
+    taxRate: 19,
+    marginRate: 30,
+    handlingsFee: 2.5,
+    handlingFeePerFile: true,
+    applyEnergyCost: true,
+    powerLevel: 60,
+    energyCostsPerkWh: 0.32,
+    applyProcedureSpecificAdditions: true,
+    applyNozzleWearCosts: true,
+    nozzleReplacementCosts: 18,
+    nozzleWearFactorPerPrintJob: 1.5,
+    applyPrintSheetWearCosts: true,
+    printSheetReplacementCosts: 45,
+    printSheetWearFactorPerPrintJob: 0.4,
+    applyMultiMaterialCosts: true,
+    multiMaterialChangeCosts: 0.04,
+    multiMaterialChangesPerPrint: 25,
+    worksteps: [WorkstepUsage.fromJson(workstep('Setup', 8, 'perJob', 1))],
+  );
+  s.add(
+    withProfile('profile_filament', fdmProfile, {
+      'printInfos': [
+        info(file: file(), printer: printer(), materials: [usage(pla)], quantity: 3),
+        info(
+          file: file(name: 'b.gcode', printTime: 1.5),
+          printer: printer(),
+          materials: [usage(petg)],
+        ),
+      ],
+    }),
+  );
+  s.add(
+    withProfile('profile_filament_without_tax', fdmProfile.copyWith(applyTaxRate: false, handlingFeePerFile: false), {
+      'printInfos': [
+        info(file: file(), printer: printer(), materials: [usage(pla)], quantity: 2),
+      ],
+    }),
+  );
+  final resinProfile = Calculation3dProfile(
+    id: id(),
+    taxRate: 19,
+    applyTaxRate: true,
+    marginRate: 20,
+    applyProcedureSpecificAdditions: true,
+    applyResinGlovesCosts: true,
+    glovesPerPrintJob: 2,
+    glovesInPackage: 100,
+    glovesPackagePrice: 12.99,
+    applyResinFilterCosts: true,
+    filtersPerPrintJob: 1,
+    filtersInPackage: 10,
+    filtersPackagePrice: 7.5,
+    applyResinWashingCosts: true,
+    isopropanolContainerContent: 5,
+    isopropanolContainerPrice: 24.9,
+    isopropanolPerPrintJob: 0.15,
+    applyResinCuringCosts: true,
+    curingCostsPerHour: 0.45,
+    curingDurationInMintues: 12,
+    applyResinTankWearCosts: true,
+    resinTankReplacementCosts: 32,
+    resinTankWearFactorPerPrintJob: 2,
+  );
+  final resin = material(name: 'Standard Grey', unit: 'liters', density: 1.1, unitPrice: 39.9, family: 'resin');
+  s.add(
+    withProfile('profile_resin', resinProfile, {
+      'printInfos': [
+        info(
+          file: file(name: 'mini.ctb', volume: 30),
+          printer: printer(materialType: 'resin', model: 'Mars'),
+          materials: [usage(resin)],
+          quantity: 4,
+        ),
+      ],
+    }),
+  );
+  final pa12 = material(
+    name: 'PA12 Profile',
+    density: 0.95,
+    unitPrice: 80,
+    family: 'powder',
+    factorLToKg: 0.45,
+    procedureAttributes: [
+      {'family': 'powder', 'attribute': 'materialRefreshingRatio', 'value': 30},
+    ],
+  );
+  s.add(
+    withProfile(
+      'profile_powder',
+      Calculation3dProfile(
+        id: id(),
+        marginRate: 25,
+        applyProcedureSpecificAdditions: true,
+        applySLSRefreshing: true,
+        powderInBuildArea: 4.5,
+      ),
+      {
+        'procedure': 'powder',
+        'printInfos': [
+          info(
+            file: file(volume: 40),
+            printer: printer(materialType: 'powder', model: 'Fuse 1'),
+            materials: [usage(pa12)],
+            quantity: 2,
+          ),
+        ],
+      },
+    ),
+  );
+  _counter = countBefore306;
   return s;
 }
 

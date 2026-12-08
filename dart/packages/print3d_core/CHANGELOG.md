@@ -1,5 +1,11 @@
 ## Unreleased
 
+- Calculation profiles: `Calculation3dProfile` (reads the PascalCase JSON of
+  the C# library too) and `applyProfile`, which sets rates, fail rate,
+  energy, margin options, worksteps and the procedure specific costs of
+  filament, resin and powder printing (#306). Unlike the MAUI app, filter
+  costs no longer depend on the glove price, and curing and multi material
+  costs are applied. Parity scenarios `profile_*` check the result against C#.
 - Customer models `Customer3d`, `Address`, `ContactPerson`, `Email` and
   `PhoneNumber` (#304). They also read the PascalCase JSON of the C# library;
   `externalIds` holds ids in other systems (e.g. Lexware Office).

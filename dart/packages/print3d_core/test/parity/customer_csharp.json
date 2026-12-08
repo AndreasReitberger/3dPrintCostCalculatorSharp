@@ -1,0 +1,51 @@
+{
+  "Id": "00000000-0000-4000-8000-0000000000c1",
+  "CustomerId": "K-1001",
+  "IsCompany": true,
+  "Salutation": "Firma",
+  "Name": "Muster GmbH",
+  "LastName": "",
+  "VAT": "DE123456789",
+  "ContactPerson": {
+    "Id": "00000000-0000-4000-8000-0000000000c2",
+    "Salutation": "Frau",
+    "FirstName": "Erika",
+    "LastName": "Mustermann",
+    "Email": "erika@example.com",
+    "PhoneNumber": "\u002B49 30 123456",
+    "ShowOnDocuments": false
+  },
+  "Addresses": [
+    {
+      "Id": "00000000-0000-4000-8000-0000000000c3",
+      "Supplement": "Geb\u00E4ude B",
+      "Street": "Hauptstra\u00DFe 1",
+      "Zip": "10115",
+      "City": "Berlin",
+      "CountryCode": "DE"
+    },
+    {
+      "Id": "00000000-0000-4000-8000-0000000000c4",
+      "Supplement": "",
+      "Street": "Bahnhofstrasse 5",
+      "Zip": "8001",
+      "City": "Z\u00FCrich",
+      "CountryCode": "CH"
+    }
+  ],
+  "EmailAddresses": [
+    {
+      "Id": "00000000-0000-4000-8000-0000000000c5",
+      "CustomerId": "00000000-0000-0000-0000-000000000000",
+      "EmailAddress": "info@example.com"
+    }
+  ],
+  "PhoneNumbers": [
+    {
+      "Id": "00000000-0000-4000-8000-0000000000c6",
+      "CustomerId": "00000000-0000-0000-0000-000000000000",
+      "Phone": "\u002B49 30 654321"
+    }
+  ],
+  "Handler": "lexware:4711"
+}

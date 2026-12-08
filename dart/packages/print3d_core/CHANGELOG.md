@@ -1,5 +1,8 @@
 ## Unreleased
 
+- Customer models `Customer3d`, `Address`, `ContactPerson`, `Email` and
+  `PhoneNumber` (#304). They also read the PascalCase JSON of the C# library;
+  `externalIds` holds ids in other systems (e.g. Lexware Office).
 - `CSharpQuirk` and `CostCalculator.calculate(quirks: …)` reproduce single
   C# errors. The parity test follows the C# fixes one by one.
 

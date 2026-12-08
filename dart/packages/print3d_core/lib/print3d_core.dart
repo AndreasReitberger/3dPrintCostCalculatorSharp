@@ -12,6 +12,7 @@ export 'src/enums.dart';
 export 'src/json.dart' show emptyId, newId, roundHalfEven;
 export 'src/models/additions.dart';
 export 'src/models/calculation_attribute.dart';
+export 'src/models/customer.dart';
 export 'src/models/file.dart';
 export 'src/models/item.dart';
 export 'src/models/manufacturer.dart';

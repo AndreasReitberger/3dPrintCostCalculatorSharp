@@ -8,9 +8,11 @@ using AndreasReitberger.Print3d.Core.Interfaces;
 // Reads the scenarios of dart/packages/print3d_core/test/parity/scenarios.json,
 // calculates them with the C# library and writes the expected results.
 // The JSON format is the one of the Dart models (camelCase keys, Dart enum names).
-if (args.Length != 2)
+// With a third path it also writes a Customer3d as the C# library serializes it,
+// to check that print3d_core reads C# customer JSON.
+if (args.Length is not (2 or 3))
 {
-    Console.Error.WriteLine("Usage: ParityVectors <scenarios.json> <expected.json>");
+    Console.Error.WriteLine("Usage: ParityVectors <scenarios.json> <expected.json> [customer_csharp.json]");
     return 2;
 }
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
@@ -54,7 +56,66 @@ JsonObject output = new()
 };
 File.WriteAllText(args[1], output.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n");
 Console.WriteLine($"Wrote {results.Count} results to {args[1]}");
+if (args.Length == 3)
+{
+    File.WriteAllText(args[2], Samples.Customer().ToString().ReplaceLineEndings("\n") + "\n");
+    Console.WriteLine($"Wrote the customer sample to {args[2]}");
+}
 return 0;
+
+static class Samples
+{
+    /// A customer with every property set, serialized by the Core library itself.
+    public static Customer3d Customer() => new()
+    {
+        Id = Guid.Parse("00000000-0000-4000-8000-0000000000c1"),
+        CustomerId = "K-1001",
+        IsCompany = true,
+        Salutation = "Firma",
+        Name = "Muster GmbH",
+        LastName = "",
+        VAT = "DE123456789",
+        Handler = "lexware:4711",
+        ContactPerson = new ContactPerson
+        {
+            Id = Guid.Parse("00000000-0000-4000-8000-0000000000c2"),
+            Salutation = "Frau",
+            FirstName = "Erika",
+            LastName = "Mustermann",
+            Email = "erika@example.com",
+            PhoneNumber = "+49 30 123456",
+            ShowOnDocuments = false,
+        },
+        Addresses =
+        [
+            new Address
+            {
+                Id = Guid.Parse("00000000-0000-4000-8000-0000000000c3"),
+                Street = "Hauptstraße 1",
+                Supplement = "Gebäude B",
+                Zip = "10115",
+                City = "Berlin",
+                CountryCode = "DE",
+            },
+            new Address
+            {
+                Id = Guid.Parse("00000000-0000-4000-8000-0000000000c4"),
+                Street = "Bahnhofstrasse 5",
+                Zip = "8001",
+                City = "Zürich",
+                CountryCode = "CH",
+            },
+        ],
+        EmailAddresses =
+        [
+            new Email { Id = Guid.Parse("00000000-0000-4000-8000-0000000000c5"), EmailAddress = "info@example.com" },
+        ],
+        PhoneNumbers =
+        [
+            new PhoneNumber { Id = Guid.Parse("00000000-0000-4000-8000-0000000000c6"), Phone = "+49 30 654321" },
+        ],
+    };
+}
 
 static class Map
 {

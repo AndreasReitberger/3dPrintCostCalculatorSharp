@@ -44,7 +44,7 @@ jobs:
         run: dart run tool/generate_scenarios.dart
       - name: Calculate expected values with the C# library
         working-directory: tools/ParityVectors
-        run: dotnet run -c Release -- ../../dart/packages/print3d_core/test/parity/scenarios.json ../../dart/packages/print3d_core/test/parity/expected.json
+        run: dotnet run -c Release -- ../../dart/packages/print3d_core/test/parity/scenarios.json ../../dart/packages/print3d_core/test/parity/expected.json ../../dart/packages/print3d_core/test/parity/customer_csharp.json
       - name: Test (unit and parity)
         working-directory: dart/packages/print3d_core
         run: dart test

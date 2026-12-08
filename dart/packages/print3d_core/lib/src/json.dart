@@ -13,6 +13,23 @@ String newId() => _uuid.v4();
 /// Internal JSON helpers. All models use camelCase keys and enum names.
 typedef Json = Map<String, Object?>;
 
+/// [json] with camelCase keys: the C# library writes PascalCase keys
+/// (`System.Text.Json` without naming policy), e.g. `CustomerId` or `VAT`.
+/// Keys that exist in camelCase already win.
+Json camelCaseKeys(Json json) {
+  String camel(String key) {
+    if (key.isEmpty) return key;
+    if (key.toUpperCase() == key) return key.toLowerCase();
+    return key[0].toLowerCase() + key.substring(1);
+  }
+
+  return {
+    for (final e in json.entries) camel(e.key): e.value,
+    for (final e in json.entries)
+      if (camel(e.key) == e.key) e.key: e.value,
+  };
+}
+
 double readDouble(Json json, String key, [double fallback = 0]) {
   final v = json[key];
   if (v == null) return fallback;

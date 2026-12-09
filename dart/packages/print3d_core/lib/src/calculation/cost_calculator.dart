@@ -6,6 +6,7 @@ import '../models/calculation_attribute.dart';
 import 'calculation.dart';
 import 'calculation_result.dart';
 import 'csharp_quirk.dart';
+import 'material_usage.dart';
 
 /// Thrown when the material shares of a print info do not add up to a value
 /// in (0, 1]. Mirrors the `ArgumentOutOfRangeException` of the C# library.
@@ -139,15 +140,8 @@ abstract final class CostCalculator {
         final material = materialUsageInfo.material;
         if (material == null) continue;
 
-        double weight = 0;
-        final fileWeight = file.weight;
-        if (file.volume > 0) {
-          weight = file.volume * material.density;
-        } else if (fileWeight != null) {
-          weight = fileWeight.weight * fileWeight.unit.factor.toDouble();
-        }
         // Needed material in g
-        final double used = weight * fileUsage.quantity * materialUsageInfo.percentageValue;
+        final double used = fileMaterialWeight(file, material) * fileUsage.quantity * materialUsageInfo.percentageValue;
         // Usage lines of this material only; they are priced below.
         final currentUsages = <CalculationAttribute>[];
         currentUsages.add(

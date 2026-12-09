@@ -1,0 +1,14 @@
+{
+  "format": "gcode",
+  "slicer": "ideaMaker",
+  "slicerVersion": "4.4.1.6890",
+  "printTimeSeconds": 4520,
+  "filaments": [
+    {
+      "index": 0,
+      "lengthMm": 3210.5
+    }
+  ],
+  "layerHeight": 0.2,
+  "printerModel": "Raise3D Pro3"
+}

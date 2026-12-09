@@ -1,0 +1,10 @@
+{
+  "format": "threeMf",
+  "slicer": "PrusaSlicer",
+  "slicerVersion": "2.9.4",
+  "filaments": [],
+  "layerHeight": 0.2,
+  "nozzleDiameter": 0.4,
+  "printerModel": "XL2IS",
+  "thumbnailBytes": 15527
+}

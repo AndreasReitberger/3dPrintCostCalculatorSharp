@@ -1,0 +1,17 @@
+{
+  "format": "gcode",
+  "slicer": "Cura",
+  "slicerVersion": "5.7.2",
+  "printTimeSeconds": 3723,
+  "filaments": [
+    {
+      "index": 0,
+      "lengthMm": 1234.56
+    },
+    {
+      "index": 1,
+      "lengthMm": 500.0
+    }
+  ],
+  "layerHeight": 0.12
+}

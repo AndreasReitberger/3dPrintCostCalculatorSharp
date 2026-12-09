@@ -1,4 +1,5 @@
-# Checks the Dart port (dart/packages/print3d_core) and its parity with the C# library.
+# Checks the Dart packages (dart/packages): format, analysis, the parity of
+# print3d_core with the C# library and the tests of print3d_gcode.
 name: Dart print3d_core
 
 on:
@@ -47,6 +48,9 @@ jobs:
         run: dotnet run -c Release -- ../../dart/packages/print3d_core/test/parity/scenarios.json ../../dart/packages/print3d_core/test/parity/expected.json ../../dart/packages/print3d_core/test/parity/customer_csharp.json
       - name: Test (unit and parity)
         working-directory: dart/packages/print3d_core
+        run: dart test
+      - name: Test print3d_gcode
+        working-directory: dart/packages/print3d_gcode
         run: dart test
       - name: Committed parity vectors are up to date
         working-directory: .

@@ -1,0 +1,15 @@
+{
+  "format": "gcode",
+  "slicer": "Cura",
+  "slicerVersion": "5.7.2",
+  "printTimeSeconds": 5400,
+  "filaments": [
+    {
+      "index": 0,
+      "volumeCm3": 5.432
+    }
+  ],
+  "layerHeight": 0.2,
+  "nozzleDiameter": 0.4,
+  "printerModel": "UltiMaker S5"
+}

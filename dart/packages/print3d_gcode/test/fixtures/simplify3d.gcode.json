@@ -1,0 +1,16 @@
+{
+  "format": "gcode",
+  "slicer": "Simplify3D",
+  "slicerVersion": "4.1.2",
+  "printTimeSeconds": 4980,
+  "filaments": [
+    {
+      "index": 0,
+      "lengthMm": 4567.8,
+      "weightG": 13.62,
+      "volumeCm3": 10.98765
+    }
+  ],
+  "layerHeight": 0.25,
+  "nozzleDiameter": 0.4
+}

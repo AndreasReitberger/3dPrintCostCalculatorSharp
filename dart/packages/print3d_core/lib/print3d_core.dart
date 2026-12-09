@@ -16,6 +16,7 @@ export 'src/models/calculation_attribute.dart';
 export 'src/models/customer.dart';
 export 'src/models/file.dart';
 export 'src/models/item.dart';
+export 'src/models/maintenance.dart';
 export 'src/models/manufacturer.dart';
 export 'src/models/material.dart';
 export 'src/models/print_info.dart';

@@ -1,0 +1,23 @@
+{
+  "format": "gcode",
+  "slicer": "OrcaSlicer",
+  "slicerVersion": "2.1.1",
+  "printTimeSeconds": 8077,
+  "filaments": [
+    {
+      "index": 0,
+      "type": "PLA",
+      "color": "#00AE42",
+      "name": "Bambu PLA Basic @BBL X1C",
+      "lengthMm": 10123.4,
+      "weightG": 30.2,
+      "volumeCm3": 24.35,
+      "density": 1.24,
+      "diameterMm": 1.75
+    }
+  ],
+  "layerHeight": 0.2,
+  "nozzleDiameter": 0.4,
+  "printerModel": "Bambu Lab X1 Carbon",
+  "thumbnailBytes": 70
+}

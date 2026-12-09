@@ -1,0 +1,17 @@
+name: print3d_gcode
+description: >-
+  Reads print time, filament usage, layer height, nozzle, printer and thumbnail
+  from sliced files (G-code, Prusa binary G-code, 3MF) of common slicers.
+  Pure Dart, no Flutter.
+version: 0.1.0
+repository: https://github.com/AndreasReitberger/3dPrintCostCalculatorSharp
+publish_to: none
+resolution: workspace
+environment:
+  sdk: ^3.8.0
+dependencies:
+  archive: ^4.0.7
+  meta: ^1.16.0
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0

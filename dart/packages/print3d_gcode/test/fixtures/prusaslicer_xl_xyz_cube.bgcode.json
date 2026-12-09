@@ -1,0 +1,23 @@
+{
+  "format": "bgcode",
+  "slicer": "PrusaSlicer",
+  "slicerVersion": "2.9.4",
+  "printTimeSeconds": 1326,
+  "filaments": [
+    {
+      "index": 0,
+      "type": "FLEX",
+      "color": "#404040",
+      "name": "Reil - TPU - ESD",
+      "lengthMm": 1470.94,
+      "weightG": 4.53,
+      "volumeCm3": 3.54,
+      "density": 1.28,
+      "diameterMm": 1.75
+    }
+  ],
+  "layerHeight": 0.2,
+  "nozzleDiameter": 0.4,
+  "printerModel": "XL2IS",
+  "thumbnailBytes": 25173
+}

@@ -1,0 +1,13 @@
+{
+  "format": "gcode",
+  "slicer": "Creality Print",
+  "slicerVersion": "4.3.8",
+  "printTimeSeconds": 1830,
+  "filaments": [
+    {
+      "index": 0,
+      "lengthMm": 987.65
+    }
+  ],
+  "layerHeight": 0.2
+}

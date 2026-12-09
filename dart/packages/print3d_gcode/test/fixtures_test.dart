@@ -12,7 +12,9 @@ import 'package:test/test.dart';
 /// slicers write, without the moves.
 void main() {
   final fixtures =
-      Directory('test/fixtures').listSync().whereType<File>().where((f) => !f.path.endsWith('.json')).toList()
+      Directory(
+          'test/fixtures',
+        ).listSync().whereType<File>().where((f) => !f.path.endsWith('.json') && !f.path.endsWith('.stl')).toList()
         ..sort((a, b) => a.path.compareTo(b.path));
 
   for (final file in fixtures) {

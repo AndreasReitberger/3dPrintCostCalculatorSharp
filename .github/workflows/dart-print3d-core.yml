@@ -1,5 +1,6 @@
 # Checks the Dart packages (dart/packages): format, analysis, the parity of
-# print3d_core with the C# library and the tests of print3d_gcode.
+# print3d_core with the C# library and the tests of print3d_gcode and
+# print3d_legacy.
 name: Dart print3d_core
 
 on:
@@ -51,6 +52,9 @@ jobs:
         run: dart test
       - name: Test print3d_gcode
         working-directory: dart/packages/print3d_gcode
+        run: dart test
+      - name: Test print3d_legacy
+        working-directory: dart/packages/print3d_legacy
         run: dart test
       - name: Committed parity vectors are up to date
         working-directory: .

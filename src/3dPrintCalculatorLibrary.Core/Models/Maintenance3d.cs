@@ -59,7 +59,7 @@ namespace AndreasReitberger.Print3d.Core
 #if SQL
         [Ignore]
 #endif
-        public double Costs => Spareparts?.Sum(sparepart => sparepart.Costs) ?? 0 + AdditionalCosts;
+        public double Costs => (Spareparts?.Sum(sparepart => sparepart.Costs) ?? 0) + AdditionalCosts;
         #endregion
 
         #region Constructor

@@ -42,7 +42,7 @@ namespace AndreasReitberger.Print3d.Models
         [ObservableProperty]
         public partial List<Sparepart> Spareparts { get; set; } = [];
 
-        public double Costs => Spareparts?.Sum(sparepart => sparepart.Costs) ?? 0 + AdditionalCosts;
+        public double Costs => (Spareparts?.Sum(sparepart => sparepart.Costs) ?? 0) + AdditionalCosts;
         #endregion
 
         #region Constructor

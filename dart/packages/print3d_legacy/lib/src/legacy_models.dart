@@ -34,11 +34,24 @@ abstract final class LegacyModels {
     fixMachineHourRate: j.dbl('FixMachineHourRate', -1),
   );
 
+  /// The build volume of a legacy printer in mm (width, depth, height).
+  ///
+  /// The Xamarin app stores it in cm, with `1 × 1 × 1` as default for a
+  /// printer whose build volume was never entered: that one, and missing
+  /// values, come back as `0 × 0 × 0` ("not set").
+  static (double, double, double) buildVolume(LegacyJson j) {
+    final cm = [j.dbl('Width', 1), j.dbl('Depth', 1), j.dbl('Height', 1)];
+    if (cm.every((v) => v == 1 || v <= 0)) return (0, 0, 0);
+    double mm(double v) => v <= 0 ? 0 : roundHalfEven(v * 10, 2);
+    return (mm(cm[0]), mm(cm[1]), mm(cm[2]));
+  }
+
   /// A printer with its manufacturer and machine rate. Both are embedded in
   /// the legacy JSON; [rates] resolves a rate given only by id.
   static Printer3d printer(LegacyJson j, {Map<String, HourlyMachineRate> rates = const {}}) {
     final manufacturer = j.object('Manufacturer');
     final rate = j.object('HourlyMachineRate');
+    final (width, depth, height) = buildVolume(j);
     return Printer3d(
       id: j.id('Id') ?? derivedId(['printer', j.str('Model')]),
       model: j.str('Model'),
@@ -50,9 +63,9 @@ abstract final class LegacyModels {
       uri: j.str('Uri'),
       materialType: j.enumOf('MaterialType', Material3dFamily.values, Material3dFamily.filament),
       powerConsumption: j.dbl('PowerConsumption'),
-      width: j.dbl('Width', 1),
-      depth: j.dbl('Depth', 1),
-      height: j.dbl('Height', 1),
+      width: width,
+      depth: depth,
+      height: height,
       hourlyMachineRate: rate != null ? machineRate(rate) : rates[j.id('HourlyMachineRateId')],
       note: j.str('Note'),
     );

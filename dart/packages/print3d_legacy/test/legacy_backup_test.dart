@@ -51,6 +51,17 @@ void main() {
       expect(data.warnings, isEmpty);
     });
 
+    test('converts the build volume from cm to mm', () {
+      Printer3d byModel(String model) => data.printers.firstWhere((p) => p.model == model);
+      final mini = byModel('Mini+');
+      expect([mini.width, mini.depth, mini.height], [180, 180, 180]);
+      final dlp = byModel('Photon Ultra DLP');
+      expect([dlp.width, dlp.depth, dlp.height], [102, 58, 165]);
+      // 1 × 1 × 1 cm is the default of the old app: not set.
+      final mk3s = byModel('I3 MK3S');
+      expect([mk3s.width, mk3s.depth, mk3s.height], [0, 0, 0]);
+    });
+
     test('maps enums stored as numbers', () {
       final printer = data.printers.firstWhere((p) => p.model == 'I3 MK3S');
       expect(printer.type, Printer3dType.fdm);

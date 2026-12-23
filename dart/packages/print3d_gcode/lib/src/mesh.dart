@@ -2,10 +2,10 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:archive/archive.dart';
 import 'package:meta/meta.dart';
 
 import 'three_mf.dart' show isZip;
+import 'unpack.dart';
 
 /// The container format of a model file.
 enum MeshFormat { stlBinary, stlAscii, threeMf }
@@ -96,9 +96,10 @@ const meshFileExtensions = ['stl', '3mf'];
 /// Reads the mesh of an STL (binary or ASCII) or 3MF file; the format is
 /// found from the content. Large files take a moment: run it in an isolate.
 ///
-/// Throws a [FormatException] for other files.
-MeshInfo readMesh(Uint8List bytes) {
-  if (isZip(bytes)) return MeshInfo.of(MeshFormat.threeMf, _threeMfTriangles(bytes));
+/// Throws a [FormatException] for other files and for a 3MF archive with a
+/// file larger than [maxUnpackedBytes].
+MeshInfo readMesh(Uint8List bytes, {int maxUnpackedBytes = defaultMaxUnpackedBytes}) {
+  if (isZip(bytes)) return MeshInfo.of(MeshFormat.threeMf, _threeMfTriangles(bytes, maxUnpackedBytes));
   if (_isBinaryStl(bytes)) return MeshInfo.of(MeshFormat.stlBinary, _binaryStl(bytes));
   final head = ascii.decode(bytes.sublist(0, math.min(bytes.length, 512)), allowInvalid: true).trimLeft();
   if (head.toLowerCase().startsWith('solid')) {
@@ -192,21 +193,24 @@ class _Object {
   final List<({String key, _Matrix transform})> components;
 }
 
-Float32List _threeMfTriangles(Uint8List bytes) {
-  final archive = ZipDecoder().decodeBytes(bytes);
+Float32List _threeMfTriangles(Uint8List bytes, int maxUnpackedBytes) {
+  final archive = LimitedZip(bytes, maxUnpackedBytes: maxUnpackedBytes);
   final objects = <String, _Object>{};
   String? rootPath;
+  var build = '';
   var scale = 1.0;
 
   for (final file in archive.files) {
-    if (!file.isFile || !file.name.toLowerCase().endsWith('.model')) continue;
+    if (!file.name.toLowerCase().endsWith('.model')) continue;
     final path = '/${file.name}';
-    final xml = utf8.decode(file.content, allowMalformed: true);
+    final xml = utf8.decode(archive.read(file), allowMalformed: true);
     final fileScale = _unitScale[_unit.firstMatch(xml)?.group(1)?.toLowerCase()] ?? 1;
-    if (xml.contains('<build')) {
+    final buildStart = xml.indexOf('<build');
+    if (buildStart >= 0) {
       if (rootPath == null || file.name.toLowerCase() == '3d/3dmodel.model') {
         rootPath = path;
         scale = fileScale;
+        build = xml.substring(buildStart);
       }
     }
     for (final o in _object.allMatches(xml)) {
@@ -238,8 +242,6 @@ Float32List _threeMfTriangles(Uint8List bytes) {
     }
   }
   if (rootPath == null) throw const FormatException('3MF without build');
-  final root = utf8.decode(archive.files.firstWhere((f) => '/${f.name}' == rootPath).content, allowMalformed: true);
-  final build = root.substring(root.indexOf('<build'));
 
   final out = <double>[];
   void emit(String key, _Matrix transform, int depth) {

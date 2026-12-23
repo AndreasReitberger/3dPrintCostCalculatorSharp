@@ -35,6 +35,9 @@ abstract final class _Compression {
 
 const _thumbnailPng = 0;
 
+/// Metadata and thumbnails are small; larger blocks are skipped.
+const _maxBlockBytes = 64 * 1024 * 1024;
+
 /// Reads the metadata and PNG thumbnails of a Prusa binary G-code file
 /// (format of libbgcode). G-code blocks are skipped: everything a
 /// calculation needs is in the metadata blocks before them.
@@ -110,7 +113,7 @@ Uint8List? _decompress(Uint8List payload, int compression) {
       return payload;
     case _Compression.deflate:
       try {
-        return const ZLibDecoder().decodeBytes(payload);
+        return const ZLibDecoder().decodeBytes(payload, maxOutputSize: _maxBlockBytes);
       } on Object {
         return null;
       }

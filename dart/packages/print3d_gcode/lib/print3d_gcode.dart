@@ -12,3 +12,4 @@ export 'src/simulator.dart' show GcodeSimulation, simulateGcode;
 export 'src/sliced_file_info.dart';
 export 'src/sliced_file_reader.dart';
 export 'src/three_mf.dart' show isZip, parseThreeMf;
+export 'src/unpack.dart' show defaultMaxUnpackedBytes;

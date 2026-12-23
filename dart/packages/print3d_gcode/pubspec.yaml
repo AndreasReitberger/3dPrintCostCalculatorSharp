@@ -10,7 +10,7 @@ resolution: workspace
 environment:
   sdk: ^3.8.0
 dependencies:
-  archive: ^4.0.7
+  archive: ^4.6.0
   meta: ^1.16.0
 dev_dependencies:
   lints: ^6.0.0

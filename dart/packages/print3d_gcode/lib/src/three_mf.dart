@@ -5,6 +5,7 @@ import 'package:archive/archive.dart';
 
 import 'gcode_header.dart';
 import 'sliced_file_info.dart';
+import 'unpack.dart';
 
 /// Whether [bytes] start like a ZIP archive (3MF files are ZIP archives).
 bool isZip(Uint8List bytes) =>
@@ -32,18 +33,21 @@ Map<String, String> _attributes(String text) => {for (final m in _attribute.allM
 /// * PNG thumbnails: `Metadata/plate_1.png`, else `Metadata/thumbnail.png`.
 ///
 /// A project that was never sliced has no print time and no filament usage.
-SlicedFileInfo parseThreeMf(Uint8List bytes) {
-  final archive = ZipDecoder().decodeBytes(bytes);
+///
+/// Throws a [FormatException] if a file of the archive is larger than
+/// [maxUnpackedBytes].
+SlicedFileInfo parseThreeMf(Uint8List bytes, {int maxUnpackedBytes = defaultMaxUnpackedBytes}) {
+  final archive = LimitedZip(bytes, maxUnpackedBytes: maxUnpackedBytes);
   ArchiveFile? find(String name) {
     for (final file in archive.files) {
-      if (file.isFile && file.name.toLowerCase() == name.toLowerCase()) return file;
+      if (file.name.toLowerCase() == name.toLowerCase()) return file;
     }
     return null;
   }
 
   String? text(String name) {
     final file = find(name);
-    return file == null ? null : utf8.decode(file.content, allowMalformed: true);
+    return file == null ? null : utf8.decode(archive.read(file), allowMalformed: true);
   }
 
   var info = const SlicedFileInfo(format: SlicedFileFormat.threeMf);
@@ -60,11 +64,9 @@ SlicedFileInfo parseThreeMf(Uint8List bytes) {
 
   // Sliced plates: G-code of each plate.
   final plateFiles =
-      archive.files
-          .where((f) => f.isFile && RegExp(r'^metadata/plate_\d+\.gcode$').hasMatch(f.name.toLowerCase()))
-          .toList()
+      archive.files.where((f) => RegExp(r'^metadata/plate_\d+\.gcode$').hasMatch(f.name.toLowerCase())).toList()
         ..sort((a, b) => a.name.compareTo(b.name));
-  final plates = [for (final f in plateFiles) parseGcodeBytes(f.content)];
+  final plates = [for (final f in plateFiles) parseGcodeBytes(archive.read(f))];
   if (plates.isNotEmpty) {
     info = _mergeMissing(info, plates.first).copyWith(
       plates: plates.length,
@@ -90,7 +92,7 @@ SlicedFileInfo parseThreeMf(Uint8List bytes) {
   }
 
   final thumbnail = find('Metadata/plate_1.png') ?? find('Metadata/thumbnail.png');
-  if (thumbnail != null) info = info.copyWith(thumbnailPng: thumbnail.content);
+  if (thumbnail != null) info = info.copyWith(thumbnailPng: archive.read(thumbnail));
 
   return SlicedFileInfo(
     format: SlicedFileFormat.threeMf,

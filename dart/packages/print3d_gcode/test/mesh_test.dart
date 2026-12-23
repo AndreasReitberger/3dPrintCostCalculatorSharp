@@ -122,6 +122,42 @@ void main() {
     expect(mesh.max, [120, 120, 20]);
   });
 
+  test('3MF files that unpack to too much are refused', () {
+    final model = '<model><build></build></model>${' ' * 100000}';
+    Uint8List zip([int copies = 1]) {
+      final archive = Archive()
+        ..add(ArchiveFile.bytes('3D/3dmodel.model', utf8.encode(model)))
+        ..add(ArchiveFile.bytes('Metadata/plate_1.gcode', utf8.encode('; a')));
+      for (var i = 1; i < copies; i++) {
+        archive.add(ArchiveFile.bytes('3D/Objects/$i.model', utf8.encode(model)));
+      }
+      return ZipEncoder().encodeBytes(archive);
+    }
+
+    final size = model.length;
+    expect(readMesh(zip(), maxUnpackedBytes: size).triangleCount, 0);
+    expect(parseThreeMf(zip(), maxUnpackedBytes: size).format, SlicedFileFormat.threeMf);
+    expect(() => readMesh(zip(), maxUnpackedBytes: size - 1), throwsFormatException);
+    expect(() => parseThreeMf(zip(), maxUnpackedBytes: size - 1), throwsFormatException);
+
+    // Many files together.
+    expect(readMesh(zip(4), maxUnpackedBytes: size).triangleCount, 0);
+    expect(() => readMesh(zip(5), maxUnpackedBytes: size), throwsFormatException);
+
+    // A forged size: the archive declares 10 bytes for the model.
+    final forged = zip();
+    final data = ByteData.sublistView(forged);
+    var patched = 0;
+    for (var i = 0; i + 4 <= forged.length; i++) {
+      if (data.getUint32(i, Endian.little) == size) {
+        data.setUint32(i, 10, Endian.little);
+        patched++;
+      }
+    }
+    expect(patched, greaterThan(0));
+    expect(() => readMesh(forged), throwsFormatException);
+  });
+
   test('other files are refused', () {
     expect(() => readMesh(Uint8List.fromList(utf8.encode('G1 X10\n'))), throwsFormatException);
   });

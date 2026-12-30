@@ -180,8 +180,10 @@ namespace AndreasReitberger.Print3d.Core.Extension
             {
                 Directory.CreateDirectory(fileInfo.Directory.FullName);
                 using FileStream stream = File.Create(fileInfo.FullName);
-                JsonSerializer.Serialize(stream, calc,
-                    SourceGenerationContext.Default.Calculation3dEnhanced);
+                if (calc is Calculation3dEnhanced enhanced)
+                    JsonSerializer.Serialize(stream, enhanced, SourceGenerationContext.Default.Calculation3dEnhanced);
+                else
+                    JsonSerializer.Serialize(stream, calc, SourceGenerationContext.Default.Calculation3d);
                 return true;
             }
             return false;

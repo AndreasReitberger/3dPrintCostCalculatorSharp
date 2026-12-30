@@ -32,7 +32,8 @@ namespace AndreasReitberger.Print3d.ProcedureAdditions
 
         partial void OnPriceChanged(double value)
         {
-            CalculatedCosts = value / WearFactor;
+            // Without a wear factor there are no costs (JSON can't store the result of a division by zero)
+            CalculatedCosts = WearFactor > 0 ? value / WearFactor : 0;
         }
 
         [ObservableProperty]
@@ -40,7 +41,7 @@ namespace AndreasReitberger.Print3d.ProcedureAdditions
 
         partial void OnWearFactorChanged(double value)
         {
-            CalculatedCosts = Price / value;
+            CalculatedCosts = value > 0 ? Price / value : 0;
         }
 
         [ObservableProperty]

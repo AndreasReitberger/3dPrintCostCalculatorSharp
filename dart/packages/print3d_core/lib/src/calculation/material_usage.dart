@@ -3,12 +3,15 @@ import '../models/material.dart';
 import 'calculation.dart';
 
 /// Weight in g of one piece of [file] in [material]: its volume times the
-/// density, else its weight. The basis of the material usage in
+/// density, else its weight. A file without both needs no material (the C#
+/// default weight is -1 g). The basis of the material usage in
 /// `CostCalculator`.
 double fileMaterialWeight(File3d file, Material3d material) {
   final fileWeight = file.weight;
   if (file.volume > 0) return file.volume * material.density;
-  if (fileWeight != null) return fileWeight.weight * fileWeight.unit.factor.toDouble();
+  if (fileWeight != null && fileWeight.weight > 0) {
+    return fileWeight.weight * fileWeight.unit.factor.toDouble();
+  }
   return 0;
 }
 

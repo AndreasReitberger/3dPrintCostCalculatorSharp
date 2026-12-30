@@ -1,5 +1,7 @@
 ## Unreleased
 
+- A file without a volume and with a weight of 0 or less (the C# default is
+  -1 g) needs no material instead of a negative amount (#328).
 - Calculation profiles: `Calculation3dProfile` (reads the PascalCase JSON of
   the C# library too) and `applyProfile`, which sets rates, fail rate,
   energy, margin options, worksteps and the procedure specific costs of

@@ -298,7 +298,7 @@ namespace AndreasReitberger.Print3d.Models
             get
             {
                 if (IsCalculated)
-                    return TotalCosts / TotalQuantity;
+                    return TotalQuantity > 0 ? TotalCosts / TotalQuantity : 0;
                 else
                     return 0;
             }

@@ -31,6 +31,13 @@ namespace AndreasReitberger.Print3d.Core
         public partial bool IsPercantageAddition { get; set; }
         #endregion
 
+        #region Constructor
+        public ProcedureSpecificAddition()
+        {
+            Id = Guid.NewGuid();
+        }
+        #endregion
+
         #region Override
 
         public override string ToString() => JsonSerializer.Serialize(this!, SourceGenerationContext.Default.ProcedureSpecificAddition);

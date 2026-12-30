@@ -32,4 +32,8 @@
 	<ProjectReference Include="..\3dPrintCalculatorLibrary\3dPrintCalculatorLibrary.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+	<None Update="TestData\*.db" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

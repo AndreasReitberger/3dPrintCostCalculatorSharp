@@ -20,7 +20,7 @@ namespace AndreasReitberger.Print3d.SQLite
                 if (!string.IsNullOrEmpty(_databaseHandler.DatabasePath))
                 {
                     SQLiteConnectionString con =
-                        new(_databaseHandler.DatabasePath, true, key: _databaseHandler.Passphrase);
+                        CreateConnectionString(_databaseHandler.DatabasePath, _databaseHandler.Passphrase);
                     _databaseHandler.DatabaseAsync = new(con);
 
                     try
@@ -51,7 +51,7 @@ namespace AndreasReitberger.Print3d.SQLite
                 if (!string.IsNullOrEmpty(_databaseHandler.DatabasePath))
                 {
                     SQLiteConnectionString con =
-                        new(_databaseHandler.DatabasePath, true, key: _databaseHandler.Passphrase);
+                        CreateConnectionString(_databaseHandler.DatabasePath, _databaseHandler.Passphrase);
                     _databaseHandler.DatabaseAsync = new(con);
 
                     try

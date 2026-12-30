@@ -132,22 +132,34 @@
     <Content Include="..\..\licenses\CommunityToolkit.Mvvm.txt" Link="License\CommunityToolkit.Mvvm.txt" />
     <Content Include="..\..\licenses\SQLite-Net Extensions.txt" Link="License\SQLite-Net Extensions.txt" />
     <Content Include="..\..\licenses\sqlite-net.txt" Link="License\sqlite-net.txt" />
+    <Content Include="..\..\licenses\SQLite3 Multiple Ciphers.txt" Link="License\SQLite3 Multiple Ciphers.txt" />
   </ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-		<PackageReference Include="sqlite-net-sqlcipher" Version="1.9.172" />
-		<PackageReference Include="SQLiteNetCipherExtensions" Version="2.1.0" />
-		<PackageReference Include="SQLiteNetCipherExtensions.Async" Version="2.1.0" />
-		<!-- Ref: https://stackoverflow.com/questions/46915404/the-type-initializer-for-sqlite-sqliteconnection-threw-an-exception -->
-		<!--
-		<PackageReference Include="SQLitePCLRaw.bundle_green" Version="2.1.11" />
-		<PackageReference Include="SQLitePCLRaw.core" Version="2.1.11" />
-		<PackageReference Include="SQLitePCLRaw.provider.dynamic_cdecl" Version="2.1.11" />
-		<PackageReference Include="SQLitePCLRaw.provider.sqlite3" Version="2.1.11" />
-		-->
+		<PackageReference Include="sqlite-net-base" Version="1.9.172" />
+		<!-- SQLite with encryption. It replaces SQLCipher, whose last free package contains SQLite 3.39.2 (CVE-2025-6965). -->
+		<PackageReference Include="SQLite3MC.PCLRaw.bundle" Version="2.8.0" />
+		<!-- These packages depend on the old SQLCipher. Only their assemblies are used, and they are packed into this package. -->
+		<PackageReference Include="SQLiteNetCipherExtensions" Version="2.1.0" ExcludeAssets="all" PrivateAssets="all" GeneratePathProperty="true" />
+		<PackageReference Include="SQLiteNetCipherExtensions.Async" Version="2.1.0" ExcludeAssets="all" PrivateAssets="all" GeneratePathProperty="true" />
 	</ItemGroup>
+
+	<ItemGroup>
+		<Reference Include="SQLiteNetCipherExtensions" HintPath="$(PkgSQLiteNetCipherExtensions)\lib\netstandard1.1\SQLiteNetCipherExtensions.dll" />
+		<Reference Include="SQLiteNetCipherExtensionsAsync" HintPath="$(PkgSQLiteNetCipherExtensions_Async)\lib\netstandard1.1\SQLiteNetCipherExtensionsAsync.dll" />
+	</ItemGroup>
+
+	<PropertyGroup>
+		<TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);PackSqliteExtensions</TargetsForTfmSpecificBuildOutput>
+	</PropertyGroup>
+	<Target Name="PackSqliteExtensions">
+		<ItemGroup>
+			<BuildOutputInPackage Include="$(PkgSQLiteNetCipherExtensions)\lib\netstandard1.1\SQLiteNetCipherExtensions.dll" />
+			<BuildOutputInPackage Include="$(PkgSQLiteNetCipherExtensions_Async)\lib\netstandard1.1\SQLiteNetCipherExtensionsAsync.dll" />
+		</ItemGroup>
+	</Target>
 
 	<ItemGroup>
     <ProjectReference Include="..\3dPrintCalculatorLibrary.Core\3dPrintCalculatorLibrary.Core.csproj" />

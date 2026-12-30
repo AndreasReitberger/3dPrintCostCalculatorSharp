@@ -208,13 +208,30 @@ namespace AndreasReitberger.Print3d.SQLite
         }
         #endregion
 
+        #region Connection
+        // `sqlite-net-base` does not choose the SQLite library itself.
+        static DatabaseHandler() => SQLitePCL.Batteries_V2.Init();
+
+        /// <summary>
+        /// Creates the connection string for a database file. Encrypted databases use the format of SQLCipher 4,
+        /// so files written by the versions of this library that used SQLCipher still open.
+        /// </summary>
+        internal static SQLiteConnectionString CreateConnectionString(string databasePath, string? passphrase) =>
+            new(databasePath, true, key: passphrase, preKeyAction: connection =>
+            {
+                // Both return a row, so they can't be run with `Execute`.
+                connection.ExecuteScalar<string>("PRAGMA cipher = 'sqlcipher'");
+                connection.ExecuteScalar<string>("PRAGMA legacy = 4");
+            });
+        #endregion
+
         #region Constructor
         public DatabaseHandler() { }
         public DatabaseHandler(string databasePath, bool updateInstance = true, string? passphrase = null)
         {
             // Docs: https://github.com/praeclarum/sqlite-net?tab=readme-ov-file#using-sqlcipher
             // Some examples: https://github.com/praeclarum/sqlite-net/blob/master/tests/SQLite.Tests/SQLCipherTest.cs
-            SQLiteConnectionString connection = new(databasePath, true, key: passphrase);
+            SQLiteConnectionString connection = CreateConnectionString(databasePath, passphrase);
             DatabaseAsync = new SQLiteAsyncConnection(connection);
 
             InitTables();
@@ -254,7 +271,7 @@ namespace AndreasReitberger.Print3d.SQLite
         #region Database
         public void InitDatabase(string databasePath, string? passphrase = null)
         {
-            SQLiteConnectionString connection = new(databasePath, true, key: passphrase);
+            SQLiteConnectionString connection = CreateConnectionString(databasePath, passphrase);
             DatabaseAsync = new SQLiteAsyncConnection(connection);
 
             InitTables();
@@ -264,7 +281,7 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task InitDatabaseAsync(string databasePath, string? passphrase = null)
         {
-            SQLiteConnectionString connection = new(databasePath, true, key: passphrase);
+            SQLiteConnectionString connection = CreateConnectionString(databasePath, passphrase);
             DatabaseAsync = new SQLiteAsyncConnection(connection);
 
             await InitTablesAsync();

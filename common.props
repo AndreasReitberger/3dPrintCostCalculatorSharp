@@ -16,6 +16,10 @@
 		<LangVersion>Preview</LangVersion>
         <PublishReadyToRun>false</PublishReadyToRun>
 		<Nullable>enable</Nullable>
+
+		<!-- Known high and critical vulnerabilities, also of transitive packages, fail the build in the CI -->
+		<NuGetAuditMode>all</NuGetAuditMode>
+		<WarningsAsErrors Condition="'$(CI)' == 'true'">$(WarningsAsErrors);NU1903;NU1904</WarningsAsErrors>
 		
         <!--Source-Linking-->
         <PublishRepositoryUrl>true</PublishRepositoryUrl>

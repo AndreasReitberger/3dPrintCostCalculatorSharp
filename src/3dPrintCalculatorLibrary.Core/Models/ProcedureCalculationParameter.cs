@@ -43,14 +43,15 @@ namespace AndreasReitberger.Print3d.Core
         public partial double Price { get; set; } = 0;
         partial void OnPriceChanged(double value)
         {
-            CalculatedCosts = value / WearFactor;
+            // Without a wear factor there are no costs (JSON can't store the result of a division by zero)
+            CalculatedCosts = WearFactor > 0 ? value / WearFactor : 0;
         }
 
         [ObservableProperty]
         public partial double WearFactor { get; set; } = 0;
         partial void OnWearFactorChanged(double value)
         {
-            CalculatedCosts = Price / value;
+            CalculatedCosts = value > 0 ? Price / value : 0;
         }
 
         [ObservableProperty]

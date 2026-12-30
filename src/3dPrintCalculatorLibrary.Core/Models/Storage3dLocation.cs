@@ -47,6 +47,11 @@ namespace AndreasReitberger.Print3d.Core
 
         #region Methods
 
+        /// <summary>
+        /// Rounding error allowed when an amount is taken from the stock.
+        /// </summary>
+        internal const double StockTolerance = 1e-9;
+
 #if SQL
         public Storage3dItem CreateStockItem(Material3d material, double amount = 0, Unit unit = Unit.Kilogram)
 #else
@@ -115,7 +120,7 @@ namespace AndreasReitberger.Print3d.Core
             if (item?.Material != null)
                 AddToStock(item: item, amount: amount, unit: unit);
             else
-                CreateStockItem(material, amount, unit);
+                item = CreateStockItem(material, amount, unit);
             return item?.Transactions.LastOrDefault();
         }
 
@@ -166,7 +171,8 @@ namespace AndreasReitberger.Print3d.Core
 
                     transaction.Amount -= target > current ? amount / (target / current) : amount * (current / target);
                 }
-                if (item.Amount + transaction.Amount >= 0)
+                // The sum of the bookings can be off by a rounding error, e.g. 0.1 + 0.7 - 0.8 is less than 0
+                if (item.Amount + transaction.Amount >= -StockTolerance)
                 {
                     item.Transactions.Add(transaction);
                     return transaction;

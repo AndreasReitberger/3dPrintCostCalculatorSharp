@@ -83,7 +83,9 @@ namespace AndreasReitberger.Print3d.Models
                         });
                     }
                     double percentageUsage = info.MaterialUsages.Select(mu => mu.PercentageValue).Sum();
-                    if (percentageUsage > 1 || percentageUsage <= 0)
+                    // Shares that add up to 100 % can exceed 1 by a rounding error, e.g.
+                    // 0.34 + 0.56 + 0.1 = 1.0000000000000002 (#283).
+                    if (percentageUsage > 1 + 1e-9 || percentageUsage <= 0)
                         throw new ArgumentOutOfRangeException($"The overall percentage of the material usage is greater than 1 (=100%): {percentageUsage}");
                     foreach (Material3dUsage materialUsageInfo in info.MaterialUsages)
                     {
@@ -97,7 +99,8 @@ namespace AndreasReitberger.Print3d.Models
                                 double _volume = file.Volume;
                                 _weight = _volume * material.Density;
                             }
-                            else if (file.Weight is not null)
+                            // The default weight is -1 g, which means that it is not set
+                            else if (file.Weight?.Weight > 0)
                             {
                                 _weight = file.Weight.Weight * Convert.ToDouble(UnitFactor.GetUnitFactor(file.Weight.Unit));
                             }
@@ -333,7 +336,7 @@ namespace AndreasReitberger.Print3d.Models
                         {
                             Workstep? ws = wsu.Workstep;
                             if (ws is null) continue;
-                            double totalPerPiece = wsu.TotalCosts * fileUsage.Quantity;
+                            double totalPerPiece = wsu.GetTotalCosts() * fileUsage.Quantity;
                             Costs.Add(new CalculationAttribute()
                             {
                                 LinkedId = ws.Id,
@@ -558,7 +561,7 @@ namespace AndreasReitberger.Print3d.Models
                 {
                     Workstep? ws = wsu.Workstep;
                     if (ws is null) continue;
-                    double totalPerJob = wsu.TotalCosts;
+                    double totalPerJob = wsu.GetTotalCosts();
                     Costs.Add(new CalculationAttribute()
                     {
                         LinkedId = ws.Id,

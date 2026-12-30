@@ -47,7 +47,10 @@ namespace AndreasReitberger.Print3d.Core
         #endregion
 
         #region Constructor
-        public Supplier() { }
+        public Supplier()
+        {
+            Id = Guid.NewGuid();
+        }
         #endregion
 
         #region Overrides

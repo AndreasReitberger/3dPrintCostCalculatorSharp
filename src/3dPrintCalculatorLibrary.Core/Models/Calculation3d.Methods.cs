@@ -100,7 +100,8 @@ namespace AndreasReitberger.Print3d.Core
                         double _volume = file.Volume;
                         _weight = _volume * Convert.ToDouble(Material?.Density ?? 1);
                     }
-                    else if (file.Weight != null)
+                    // The default weight is -1 g, which means that it is not set
+                    else if (file.Weight?.Weight > 0)
                     {
                         _weight = file.Weight.Weight * Convert.ToDouble(UnitFactor.GetUnitFactor(file.Weight.Unit));
                     }
@@ -352,7 +353,7 @@ namespace AndreasReitberger.Print3d.Core
                     {
                         IWorkstep? ws = wsu.Workstep;
                         if (ws is null) continue;
-                        double totalPerPiece = wsu.TotalCosts * file.Quantity;
+                        double totalPerPiece = wsu.GetTotalCosts() * file.Quantity;
                         Costs?.Add(new CalculationAttribute()
                         {
                             LinkedId = ws.Id,
@@ -554,7 +555,7 @@ namespace AndreasReitberger.Print3d.Core
                 {
                     IWorkstep? ws = wsu.Workstep;
                     if (ws is null) continue;
-                    double totalPerJob = wsu.TotalCosts;
+                    double totalPerJob = wsu.GetTotalCosts();
                     Costs?.Add(new CalculationAttribute()
                     {
                         LinkedId = ws.Id,

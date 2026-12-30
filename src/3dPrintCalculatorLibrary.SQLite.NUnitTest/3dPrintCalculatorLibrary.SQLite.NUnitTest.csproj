@@ -1,0 +1,39 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>_3dPrintCalculatorLibrary.NUnitTest</RootNamespace>
+	  
+	  <ImplicitUsings>enable</ImplicitUsings>
+	  <Nullable>enable</Nullable>
+
+	  <IsPackable>false</IsPackable>
+	  <LangVersion>12</LangVersion>
+	  <DefineConstants>$(DefineConstants);SQL</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+	  <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+	  <PackageReference Include="NUnit" Version="5.0.0" />
+	  <PackageReference Include="NUnit3TestAdapter" Version="6.4.0" />
+	  <PackageReference Include="NUnit.Analyzers" Version="4.16.0">
+		  <PrivateAssets>all</PrivateAssets>
+		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+	  </PackageReference>
+	  <PackageReference Include="coverlet.collector" Version="10.1.1">
+		  <PrivateAssets>all</PrivateAssets>
+		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+	  </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+	<ProjectReference Include="..\3dPrintCalculatorLibrary.Core\3dPrintCalculatorLibrary.Core.csproj" />
+	<ProjectReference Include="..\3dPrintCalculatorLibrary.SQLite\3dPrintCalculatorLibrary.SQLite.csproj" />
+  </ItemGroup>
+
+  <!-- The tests of the Core library also run for the SQLite library, which is compiled from the same files -->
+  <ItemGroup>
+	<Compile Include="..\3dPrintCalculatorLibrary.NUnitTest\Shared\*.cs" Link="Shared\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

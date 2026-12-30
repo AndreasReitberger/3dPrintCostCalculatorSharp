@@ -157,7 +157,8 @@ namespace AndreasReitberger.Print3d.Core
 
                     transaction.Amount -= target > current ? amount / (target / current) : amount * (current / target);
                 }
-                if (item.Amount + transaction.Amount >= 0)
+                // The sum of the bookings can be off by a rounding error, e.g. 0.1 + 0.7 - 0.8 is less than 0
+                if (item.Amount + transaction.Amount >= -Storage3dLocation.StockTolerance)
                 {
                     item.Transactions.Add(transaction);
                     return true;

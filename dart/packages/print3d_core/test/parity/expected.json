@@ -255,7 +255,7 @@
             "type": 2,
             "item": 0,
             "target": 3,
-            "value": -1,
+            "value": 0,
             "fileId": "00000000-0000-4000-8000-000000000027",
             "fileName": "part.gcode",
             "linkedId": "00000000-0000-0000-0000-000000000000"
@@ -267,7 +267,7 @@
             "type": 2,
             "item": 0,
             "target": 3,
-            "value": -0.02499,
+            "value": 0,
             "fileId": "00000000-0000-4000-8000-000000000027",
             "fileName": "part.gcode",
             "linkedId": "00000000-0000-4000-8000-000000000001"
@@ -286,9 +286,9 @@
           }
         ],
         "costs": [],
-        "totalCosts": 0.45763499999999996,
+        "totalCosts": 0.48262499999999997,
         "totalPrintTime": 3.25,
-        "totalMaterialUsed": -1,
+        "totalMaterialUsed": 0,
         "totalVolume": 0,
         "totalQuantity": 1,
         "machineHourRates": {

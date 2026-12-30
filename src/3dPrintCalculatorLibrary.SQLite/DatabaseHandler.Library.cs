@@ -7,6 +7,19 @@ namespace AndreasReitberger.Print3d.SQLite
     {
         #region Methods
 
+        #region Private
+        /// <summary>
+        /// Saves all items with their children, and the children of these. If <paramref name="replaceExisting"/>
+        /// is <c>false</c>, no item may exist yet. Children are shared, so they are always replaced.
+        /// </summary>
+        async Task SaveAllAsync<T>(List<T> items, bool replaceExisting)
+        {
+            if (!replaceExisting)
+                await DatabaseAsync.InsertAllAsync(items);
+            await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(items, recursive: true);
+        }
+        #endregion
+
         #region Public
 
         #region Manufacturers
@@ -18,10 +31,7 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetManufacturersWithChildrenAsync(List<Manufacturer> manufacturers, bool replaceExisting = true)
         {
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(manufacturers);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(manufacturers);
+            await SaveAllAsync(manufacturers, replaceExisting);
         }
 
         public Task<int> DeleteManufacturerAsync(Manufacturer manufacturer) => DatabaseAsync.DeleteAsync<Manufacturer>(manufacturer?.Id);
@@ -37,10 +47,7 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetSuppliersWithChildrenAsync(List<Supplier> suppliers, bool replaceExisting = true)
         {
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(suppliers);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(suppliers);
+            await SaveAllAsync(suppliers, replaceExisting);
         }
 
         public Task<int> DeleteSupplierAsync(Supplier supplier) => DatabaseAsync.DeleteAsync<Supplier>(supplier?.Id);
@@ -56,10 +63,7 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetMaterialTypesWithChildrenAsync(List<Material3dType> materialTypes, bool replaceExisting = true)
         {
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(materialTypes);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(materialTypes);
+            await SaveAllAsync(materialTypes, replaceExisting);
         }
 
         public Task<int> DeleteMaterialTypeAsync(Material3dType materialType) => DatabaseAsync.DeleteAsync<Material3dType>(materialType?.Id);
@@ -82,10 +86,7 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetMaterialsWithChildrenAsync(List<Material3d> materials, bool replaceExisting = true)
         {
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(materials);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(materials);
+            await SaveAllAsync(materials, replaceExisting);
         }
 
         public Task<int> DeleteMaterialAsync(Material3d material) => DatabaseAsync.DeleteAsync<Material3d>(material?.Id);
@@ -105,10 +106,7 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetPrintersWithChildrenAsync(List<Printer3d> printers, bool replaceExisting = true)
         {
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(printers);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(printers);
+            await SaveAllAsync(printers, replaceExisting);
         }
 
         public async Task SetPrinterWithChildrenAsync(Printer3d printer)
@@ -135,10 +133,7 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetMaintenancesWithChildrenAsync(List<Maintenance3d> maintenances, bool replaceExisting = true)
         {
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(maintenances);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(maintenances);
+            await SaveAllAsync(maintenances, replaceExisting);
         }
 
         public Task<int> DeleteMaintenanceAsync(Maintenance3d maintenance) => DatabaseAsync.DeleteAsync<Maintenance3d>(maintenance.Id);
@@ -170,10 +165,7 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetCustomersWithChildrenAsync(List<Customer3d> customers, bool replaceExisting = true)
         {
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(customers);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(customers);
+            await SaveAllAsync(customers, replaceExisting);
         }
 
         public Task<int> DeleteCustomerAsync(Customer3d customer) => DatabaseAsync.DeleteAsync<Customer3d>(customer.Id);
@@ -205,10 +197,7 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetFilesWithChildrenAsync(List<File3d> files, bool replaceExisting = true)
         {
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(files);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(files);
+            await SaveAllAsync(files, replaceExisting);
         }
 
         public Task<int> DeleteFileAsync(File3d file) => DatabaseAsync.DeleteAsync<File3d>(file.Id);
@@ -239,10 +228,7 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetFileUsagesWithChildrenAsync(List<File3dUsage> fileUsages, bool replaceExisting = true)
         {
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(fileUsages);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(fileUsages);
+            await SaveAllAsync(fileUsages, replaceExisting);
         }
 
         public Task<int> DeleteFileUsageAsync(File3dUsage fileUsage) => DatabaseAsync.DeleteAsync<File3dUsage>(fileUsage.Id);
@@ -268,13 +254,10 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetPrintInfosWithChildrenAsync(List<Print3dInfo> files, bool replaceExisting = true)
         {
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(files);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(files);
+            await SaveAllAsync(files, replaceExisting);
         }
 
-        public Task<int> DeletePrintInfoAsync(Print3dInfo file) => DatabaseAsync.DeleteAsync<File3d>(file.Id);
+        public Task<int> DeletePrintInfoAsync(Print3dInfo file) => DatabaseAsync.DeleteAsync<Print3dInfo>(file.Id);
 
         public async Task<int[]> DeletePrintInfosAsync(List<Print3dInfo> files)
         {
@@ -297,10 +280,7 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetAddressesWithChildrenAsync(List<Address> addresses, bool replaceExisting = true)
         {
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(addresses);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(addresses);
+            await SaveAllAsync(addresses, replaceExisting);
         }
 
         public Task<int> DeleteAddressAsync(Address address) => DatabaseAsync.DeleteAsync<Address>(address?.Id);
@@ -337,20 +317,6 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetEnhancedCalculationWithChildrenAsync(Calculation3dEnhanced calculation, bool updateList = true)
         {
-#if Workaround_96
-            List<WorkstepUsage> workstepCollection = calculation.WorkstepUsages
-                .Where(i => i is not null)
-                .ToList()
-                ;
-            if (workstepCollection?.Count > 0)
-                await SetWorkstepUsagesWithChildrenAsync(workstepCollection, replaceExisting: true);
-            List<Item3dUsage> itemCollection = calculation.AdditionalItems
-                .Where(i => i is not null)
-                .ToList()
-                ;
-            if (itemCollection?.Count > 0)
-                await SetItemUsagesWithChildrenAsync(itemCollection, replaceExisting: true);
-#endif
             await DatabaseAsync.InsertOrReplaceWithChildrenAsync(calculation, recursive: true);
             if (updateList)
             {
@@ -360,19 +326,7 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetCalculationsWithChildrenAsync(List<Calculation3dEnhanced> calculations, bool replaceExisting = true, bool updateList = true)
         {
-#if Workaround_96
-            List<WorkstepUsage> itemCollection = calculations
-                .SelectMany(i => i.WorkstepUsages)
-                .Where(i => i is not null)
-                .ToList()
-                ;
-            if (itemCollection?.Count > 0)
-                await SetWorkstepUsagesWithChildrenAsync(itemCollection, replaceExisting);
-#endif
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(calculations);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(calculations);
+            await SaveAllAsync(calculations, replaceExisting);
             if (updateList)
             {
                 await RerfreshEnhancedCalculationsAsync();
@@ -425,10 +379,7 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetCalculationProfilesWithChildrenAsync(List<Calculation3dProfile> profiles, bool replaceExisting = true)
         {
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(profiles);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(profiles);
+            await SaveAllAsync(profiles, replaceExisting);
         }
 
         public Task<int> DeleteCalculationProfileAsync(Calculation3dProfile profile) => DatabaseAsync.DeleteAsync<Calculation3dProfile>(profile?.Id);
@@ -468,10 +419,7 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetWorkstepsWithChildrenAsync(List<Workstep> worksteps, bool replaceExisting = true)
         {
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(worksteps);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(worksteps);
+            await SaveAllAsync(worksteps, replaceExisting);
         }
 
         public Task<int> DeleteWorkstepAsync(Workstep workstep) => DatabaseAsync.DeleteAsync<Workstep>(workstep?.Id);
@@ -493,10 +441,7 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetWorkstepUsagesWithChildrenAsync(List<WorkstepUsage> workstepUsages, bool replaceExisting = true)
         {
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(workstepUsages);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(workstepUsages);
+            await SaveAllAsync(workstepUsages, replaceExisting);
         }
 
         public Task<int> DeleteWorkstepUsageAsync(WorkstepUsage workstepUsage) => DatabaseAsync.DeleteAsync<WorkstepUsage>(workstepUsage?.Id);
@@ -518,10 +463,7 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SeWorkstepUsageParametersWithChildrenAsync(List<WorkstepUsageParameter> workstepUsageParameters, bool replaceExisting = true)
         {
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(workstepUsageParameters);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(workstepUsageParameters);
+            await SaveAllAsync(workstepUsageParameters, replaceExisting);
         }
 
         public Task<int> DeleteWorkstepUsageParameterAsync(WorkstepUsageParameter workstepUsageParameter) => DatabaseAsync.DeleteAsync<WorkstepUsageParameter>(workstepUsageParameter?.Id);
@@ -536,10 +478,7 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetWorkstepCategoriesWithChildrenAsync(List<WorkstepCategory> categories, bool replaceExisting = true)
         {
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(categories);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(categories);
+            await SaveAllAsync(categories, replaceExisting);
         }
 
         public Task<int> DeleteWorkstepCategoryAsync(WorkstepCategory workstepCategory) => DatabaseAsync.DeleteAsync<WorkstepCategory>(workstepCategory?.Id);
@@ -567,10 +506,7 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetHourlyMachineRatesWithChildrenAsync(List<HourlyMachineRate> hourlyMachineRates, bool replaceExisting = true)
         {
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(hourlyMachineRates);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(hourlyMachineRates);
+            await SaveAllAsync(hourlyMachineRates, replaceExisting);
         }
 
         public Task<int> DeleteHourlyMachineRateAsync(HourlyMachineRate hourlyMachineRate) => DatabaseAsync.DeleteAsync<HourlyMachineRate>(hourlyMachineRate?.Id);
@@ -587,10 +523,7 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetCustomAdditionsWithChildrenAsync(List<CustomAddition> items, bool replaceExisting = true)
         {
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(items);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(items);
+            await SaveAllAsync(items, replaceExisting);
         }
 
         public Task<int> DeleteCustomAdditionAsync(CustomAddition customAddition) => DatabaseAsync.DeleteAsync<CustomAddition>(customAddition?.Id);
@@ -606,22 +539,10 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetItemsWithChildrenAsync(List<Item3d> items, bool replaceExisting = true)
         {
-#if Workaround_96
-            List<Manufacturer> itemCollection = items
-                .Select(i => i.Manufacturer)
-                .Where(i => i is not null)
-                .ToList()
-                ;
-            if (itemCollection?.Count > 0)
-                await SetManufacturersWithChildrenAsync(itemCollection, replaceExisting);
-#endif
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(items);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(items);
+            await SaveAllAsync(items, replaceExisting);
         }
 
-        public Task<int> DeleteItemAsync(Item3d item) => DatabaseAsync.DeleteAsync<CustomAddition>(item?.Id);
+        public Task<int> DeleteItemAsync(Item3d item) => DatabaseAsync.DeleteAsync<Item3d>(item?.Id);
 
         #endregion
 
@@ -634,19 +555,7 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetItemUsagesWithChildrenAsync(List<Item3dUsage> items, bool replaceExisting = true)
         {
-#if Workaround_96
-            List<Item3d> itemCollection = items
-                .Select(i => i.Item)
-                .Where(i => i is not null)
-                .ToList()
-                ;
-            if (itemCollection?.Count > 0)
-                await SetItemsWithChildrenAsync(itemCollection, replaceExisting);
-#endif
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(items);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(items);
+            await SaveAllAsync(items, replaceExisting);
         }
 
         public Task<int> DeleteItemUsageAsync(Item3dUsage itemUsage) => DatabaseAsync.DeleteAsync<Item3dUsage>(itemUsage?.Id);
@@ -662,10 +571,7 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetStorageItemsWithChildrenAsync(List<Storage3dItem> items, bool replaceExisting = true)
         {
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(items);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(items);
+            await SaveAllAsync(items, replaceExisting);
         }
 
         public Task<int> DeleteStorageItemAsync(Storage3dItem item) => DatabaseAsync.DeleteAsync<Storage3dItem>(item?.Id);
@@ -682,10 +588,7 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetStorageTransactionsWithChildrenAsync(List<Storage3dTransaction> transactions, bool replaceExisting = true)
         {
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(transactions);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(transactions);
+            await SaveAllAsync(transactions, replaceExisting);
         }
 
         public Task<int> DeleteStorageTransactionAsync(Storage3dTransaction transaction) => DatabaseAsync.DeleteAsync<Storage3dTransaction>(transaction?.Id);
@@ -701,10 +604,7 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetStorageLocationsWithChildrenAsync(List<Storage3dLocation> locations, bool replaceExisting = true)
         {
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(locations);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(locations);
+            await SaveAllAsync(locations, replaceExisting);
         }
 
         public Task<int> DeleteStorageLocationAsync(Storage3dLocation location) => DatabaseAsync.DeleteAsync<Storage3dLocation>(location?.Id);
@@ -720,10 +620,7 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetStoragesWithChildrenAsync(List<Storage3d> storages, bool replaceExisting = true)
         {
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(storages);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(storages);
+            await SaveAllAsync(storages, replaceExisting);
         }
 
         public Task<int> DeleteStorageAsync(Storage3d storage) => DatabaseAsync.DeleteAsync<Storage3d>(storage?.Id);
@@ -740,10 +637,7 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetSlicerConfigsWithChildrenAsync(List<Printer3dSlicerConfig> configs, bool replaceExisting = true)
         {
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(configs);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(configs);
+            await SaveAllAsync(configs, replaceExisting);
         }
 
         public Task<int> DeleteSlicerConfigAsync(Printer3dSlicerConfig configs) => DatabaseAsync.DeleteAsync<Printer3dSlicerConfig>(configs?.Id);
@@ -760,10 +654,7 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetProcedureAdditionsWithChildrenAsync(List<ProcedureAddition> additions, bool replaceExisting = true)
         {
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(additions);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(additions);
+            await SaveAllAsync(additions, replaceExisting);
         }
 
         public Task<int> DeleteProcedureAdditionAsync(ProcedureAddition addition) => DatabaseAsync.DeleteAsync<ProcedureAddition>(addition?.Id);
@@ -780,10 +671,7 @@ namespace AndreasReitberger.Print3d.SQLite
 
         public async Task SetCalculationProcedureParametersWithChildrenAsync(List<ProcedureCalculationParameter> parameters, bool replaceExisting = true)
         {
-            if (replaceExisting)
-                await DatabaseAsync.InsertOrReplaceAllWithChildrenAsync(parameters);
-            else
-                await DatabaseAsync.InsertAllWithChildrenAsync(parameters);
+            await SaveAllAsync(parameters, replaceExisting);
         }
 
         public Task<int> DeleteCalculationProcedureParameterAsync(ProcedureCalculationParameter parameter) => DatabaseAsync.DeleteAsync<ProcedureCalculationParameter>(parameter?.Id);
